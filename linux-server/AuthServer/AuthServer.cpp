@@ -1,14 +1,25 @@
-﻿#include "AuthServer.h"
+#include "AuthServer.h"
 #include "HttpConnection.h"
-AuthServer::AuthServer(boost::asio::io_context& ioc, unsigned int port) 
-	: ioc_(ioc)
-	, acceptor_(ioc, tcp::endpoint(tcp::v4(), port))
+#include "ConfigManager.h"
+
+AuthServer::AuthServer(boost::asio::io_context& ioc, unsigned int port)
+    : ioc_(ioc)
+    , acceptor_(ioc, tcp::endpoint(tcp::v4(), port))
+    , ssl_ctx_(ssl::context::tls_server)
 {
-	std::cout << "AuthServer starts,listening on port: " << port << std::endl;
+    auto cfg = ConfigManager::getInstance();
+    ssl_ctx_.use_certificate_chain_file(cfg["SSL"]["Cert"]);
+    ssl_ctx_.use_private_key_file(cfg["SSL"]["Key"], ssl::context::pem);
+    ssl_ctx_.set_options(ssl::context::default_workarounds
+        | ssl::context::no_sslv2
+        | ssl::context::no_sslv3
+        | ssl::context::no_tlsv1
+        | ssl::context::no_tlsv1_1);
+    std::cout << "AuthServer starts,listening on port: " << port << std::endl;
 }
 AuthServer::~AuthServer()
 {
-	acceptor_.close();  // 停止接受新连接
+    acceptor_.close();
 }
 
 void AuthServer::start()
@@ -24,7 +35,7 @@ void AuthServer::start()
             self->start();
             return;
         }
-        auto conn = std::make_shared<HttpConnection>(std::move(*socket));
+        auto conn = std::make_shared<HttpConnection>(std::move(*socket), self->ssl_ctx_);
         conn->start();
         std::cout << "new connection connected." << std::endl;
         self->start();

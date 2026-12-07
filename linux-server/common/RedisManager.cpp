@@ -564,8 +564,8 @@ static bool discoverMasterFromSentinel(std::string& outHost, std::string& outPor
 			outPort = reply->element[1]->str;
 			freeReplyObject(reply);
 			redisFree(ctx);
-			std::cout << "[RedisManager] Discovered Master via Sentinel: "
-			          << outHost << ":" << outPort << std::endl;
+			//std::cout << "[RedisManager] Discovered Master via Sentinel: "
+			//         << outHost << ":" << outPort << std::endl;
 			return true;
 		}
 		if (reply) freeReplyObject(reply);

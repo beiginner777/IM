@@ -6,7 +6,7 @@
 set -e
 
 echo "=== 1. 生成 protobuf 文件 ==="
-for dir in AuthServer StatusServer ChatServer1 ChatServer2 ResourceServer SeckillServer; do
+for dir in AuthServer StatusServer ChatServer1 ChatServer2 ResourceServer; do
     protoc --cpp_out=$dir --grpc_out=$dir \
         --plugin=protoc-gen-grpc=$(which grpc_cpp_plugin) \
         -I$dir $dir/message.proto

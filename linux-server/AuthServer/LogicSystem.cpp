@@ -272,36 +272,36 @@ void LogicSystem::registerPostHandler()
 		// 异地登录检测 + 踢旧设备
 		{
 			// 1. 获取客户端 IP（Nginx 代理，从 X-Forwarded-For 取）
-			std::string clientIp;
-			auto xff = request.find("X-Forwarded-For");
-			if (xff != request.end()) {
-				std::string xffStr(xff->value());
-				auto comma = xffStr.find(',');
-				clientIp = (comma != std::string::npos) ? xffStr.substr(0, comma) : xffStr;
-			}
+//			std::string clientIp;
+//			auto xff = request.find("X-Forwarded-For");
+///			if (xff != request.end()) {
+//				std::string xffStr(xff->value());
+//				auto comma = xffStr.find(',');
+//				clientIp = (comma != std::string::npos) ? xffStr.substr(0, comma) : xffStr;
+//			}
 			// clientIp 为空说明 Nginx 未正确设置 X-Forwarded-For，拒绝登录
-			if (clientIp.empty()) {
-				value["code"] = ERROR_LOGIN;
-				value["message"] = "无法获取客户端IP";
-				beast::ostream(response.body()) << value.toStyledString();
-				return;
-			}
-			// 2. IP 变化检测
-			if (!clientIp.empty()) {
-				std::string lastIp = MysqlManager::getInstance()->getLastLoginIp(userInfo->uid_);
-				if (!lastIp.empty()) {
-					auto dot1 = lastIp.rfind('.');
-					auto dot2 = clientIp.rfind('.');
-					if (dot1 != std::string::npos && dot2 != std::string::npos) {
-						if (lastIp.substr(0, dot1) != clientIp.substr(0, dot2))
-							value["warning"] = "异地登录提醒：上次 " + lastIp + "，本次 " + clientIp;
-								AlertManager::getInstance()->warn(
-									"异地登录: uid=" + std::to_string(userInfo->uid_)
-									+ " ip=" + clientIp);
-					}
-				}
-				MysqlManager::getInstance()->updateLastLoginIp(userInfo->uid_, clientIp);
-			}
+//			if (clientIp.empty()) {
+//				value["code"] = ERROR_LOGIN;
+//				value["message"] = "无法获取客户端IP";
+//				beast::ostream(response.body()) << value.toStyledString();
+//				return;
+//	}
+//			// 2. IP 变化检测
+//			if (!clientIp.empty()) {
+//				std::string lastIp = MysqlManager::getInstance()->getLastLoginIp(userInfo->uid_);
+//				if (!lastIp.empty()) {
+//					auto dot1 = lastIp.rfind('.');
+//					auto dot2 = clientIp.rfind('.');
+//					if (dot1 != std::string::npos && dot2 != std::string::npos) {
+//						if (lastIp.substr(0, dot1) != clientIp.substr(0, dot2))
+//							value["warning"] = "异地登录提醒：上次 " + lastIp + "，本次 " + clientIp;
+//								AlertManager::getInstance()->warn(
+//									"异地登录: uid=" + std::to_string(userInfo->uid_)
+//									+ " ip=" + clientIp);
+//					}
+//				}
+//				MysqlManager::getInstance()->updateLastLoginIp(userInfo->uid_, clientIp);
+//			}
 			// 3. 踢旧 TCP session
 			std::string user_ip_key = USERIPPREFIX + std::to_string(userInfo->uid_);
 			std::string oldServer = RedisManager::getInstance()->Get(user_ip_key);
@@ -421,7 +421,7 @@ void LogicSystem::registerPostHandler()
 
 void LogicSystem::handleGetRequest(std::shared_ptr<HttpConnection> conn)
 {
-	std::string target = conn->request_.target();
+	std::string target(conn->request_.target().data(), conn->request_.target().size());
 	// 解码出来 URL放在 url_变量当中;  然后将 键值对 放在getPrama_中
 	prase_get_request(target);
 	std::cout << "prase url = " << url_ << std::endl;
@@ -471,8 +471,7 @@ void LogicSystem::handleGetRequest(std::shared_ptr<HttpConnection> conn)
 
 void LogicSystem::handlePostRequest(std::shared_ptr<HttpConnection> conn)
 {
-	std::string target = conn->request_.target();
-
+	std::string target(conn->request_.target().data(), conn->request_.target().size());
 	// /api/* 路由映射到 AuthServer 内部 handler
 	if (target.find("/api/") == 0) {
 		if (target == "/api/login")    target = "/fe_login"; // Web前端登录，与桌面端 /loginAddr 区分

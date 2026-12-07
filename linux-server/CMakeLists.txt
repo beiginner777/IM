@@ -14,7 +14,9 @@ find_package(Threads REQUIRED)
 find_package(Protobuf REQUIRED)
 
 # gRPC
-find_package(gRPC CONFIG REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GRPC REQUIRED grpc++)
+
 
 # JsonCpp
 find_library(JSONCPP_LIB jsoncpp PATHS /usr/lib/x86_64-linux-gnu)
@@ -109,12 +111,11 @@ function(add_im_service NAME)
         ${Protobuf_INCLUDE_DIRS}
     )
     target_link_libraries(${NAME} PRIVATE
-        im_common
-        gRPC::grpc++
-        gRPC::grpc
-        ${Protobuf_LIBRARIES}
-        ${FMT_LIB}
-    )
+         im_common
+         ${GRPC_LIBRARIES}
+         ${Protobuf_LIBRARIES}
+         ${FMT_LIB}
+     )
 endfunction()
 
 # ==================== 各服务 ====================

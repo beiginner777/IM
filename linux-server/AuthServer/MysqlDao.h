@@ -86,7 +86,7 @@ public:
 		std::unique_lock<std::mutex> locker_(mtx_);
 		connections_.push(std::move(conn));
 		cond_.notify_all();
-		std::cout << "return mysqlConn success, mysqlPool.size() = " << connections_.size() << std::endl;
+		//std::cout << "return mysqlConn success, mysqlPool.size() = " << connections_.size() << std::endl;
 	}
 	void checkConnectionPro()
 	{
