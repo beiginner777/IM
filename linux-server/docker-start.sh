@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 
 # ---------- 前置检查：TLS 证书 ----------
-if [ ! -f docker/certs/server.crt ]; then
+if [ ! -f ./certs/server.crt ]; then
     echo "错误：TLS 证书未生成。未找到 $(pwd)/docker/certs/server.crt" >&2
     echo "请先执行: cd $(pwd)/docker && bash gen_certs.sh [公网IP]" >&2
     exit 1

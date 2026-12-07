@@ -33,9 +33,7 @@ echo "=== [2/6] 安装编译依赖 ==="
 if command -v cmake >/dev/null 2>&1; then
     echo "编译依赖已安装: $(cmake --version | head -1)"
 else
-    sh docker/setup_wsl.sh
-    # setup_wsl.sh 缺 libcrypt-dev（CMakeLists 需要 crypt 库）
-    apt-get install -y libcrypt-dev
+    sh env.sh
 fi
 
 # 3. 生成 TLS 证书

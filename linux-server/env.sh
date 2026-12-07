@@ -1,6 +1,6 @@
 #!/bin/bash
-# WSL Ubuntu 24.04 环境搭建脚本
-# 用法: chmod +x setup_wsl.sh && sudo ./setup_wsl.sh
+# Ubuntu 22.04 环境搭建脚本
+# 用法: chmod +x env.sh && sudo ./env.sh
 
 set -e
 
@@ -18,7 +18,8 @@ apt-get install -y \
     libmysqlcppconn-dev \
     libhiredis-dev \
     libspdlog-dev \
-    libfmt-dev
+    libfmt-dev \
+    libcrypt-dev
 
 echo "=== 3. 验证关键库 ==="
 echo -n "Boost:    "; dpkg -s libboost-system-dev | grep Version
