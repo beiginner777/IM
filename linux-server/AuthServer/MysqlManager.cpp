@@ -49,10 +49,6 @@ int MysqlManager::registerUser(const std::string& name, const std::string& email
 {
 	// Bloom pre-check
 	auto bf = getBloomFilter();
-	if (bf && !bf->contains(name))
-	{
-		return ERROR_USER_NOT_EXIST;
-	}
 	return dao_.registerUser(name, email, password);
 }
 int MysqlManager::userLogin(std::string name, std::string password, std::shared_ptr<UserInfo> userInfo)

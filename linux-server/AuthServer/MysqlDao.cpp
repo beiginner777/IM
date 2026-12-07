@@ -9,60 +9,145 @@ MysqlDao::~MysqlDao()
 {
 }
 
-int MysqlDao::registerUser(const std::string& name, const std::string& email, const std::string& password)
+int MysqlDao::registerUser(const std::string& name,
+                           const std::string& email,
+                           const std::string& password)
 {
-	std::unique_ptr<SqlConnection> conn = pool_->getConnection();
+    std::unique_ptr<SqlConnection> conn = pool_->getConnection();
     if (conn == nullptr) {
-        std::cout << "mysqlConn is nullptr, register failed.\n";
+        std::cout << "mysqlConn is nullptr, register failed." << std::endl;
         return ERROR_REGISTER;
     }
-    Defer defer([this, &conn]() {
+
+    // 先声明归还连接（后执行），再声明恢复 autocommit（先执行）
+    Defer deferReturn([this, &conn]() {
         pool_->returnConnection(std::move(conn));
-        });
-	try {
-        // reg_user ���� Mysql �Ĵ洢����
-		// ׼�����ô洢���̣�ǰ������������������һ������������������Է�ֹsqlע��
-		std::unique_ptr < sql::PreparedStatement > stmt(conn->con_->prepareStatement("CALL reg_user(?,?,?,@result)"));
-		// �����������
-		stmt->setString(1, name);
-		stmt->setString(2, email);
-		stmt->setString(3, password);
-		// ִ�д洢����
-		stmt->execute();
-		// ����洢���������˻Ự��������������ʽ��ȡ���������ֵ�������������ִ��SELECT��ѯ����ȡ����
-	    // ���磬����洢����������һ���Ự����@result���洢������������������ȡ��
-		std::unique_ptr<sql::Statement> stmtResult(conn->con_->createStatement());
-		std::unique_ptr<sql::ResultSet> res(stmtResult->executeQuery("SELECT @result AS result"));
-        // ע��ɹ������ط�0
-        int result = res->next();
-		if (result > 0) {
-			int uid = res->getInt("result");
-			std::cout << "注册用户 uid: " << uid << std::endl;
-			auto bloomBf = MysqlManager::getInstance()->getBloomFilter();
-			if (bloomBf) {
-				bloomBf->add((uint64_t)uid);
-				bloomBf->add(name);
-				bloomBf->saveToRedis("bloom:user_search");
-			}
-			return SUCCESS;;
+    });
+    Defer deferAutoCommit([&conn]() {
+        try {
+            if (conn && conn->con_) {
+                conn->con_->setAutoCommit(true);
+            }
+        } catch (...) {}
+    });
+
+    try {
+        // 1. 开启事务
+        conn->con_->setAutoCommit(false);
+
+        // 2. 检查用户名是否已存在
+        {
+            std::unique_ptr<sql::PreparedStatement> pstmt(
+                conn->con_->prepareStatement(
+                    "SELECT COUNT(*) FROM `user` WHERE `name` = ?"));
+            pstmt->setString(1, name);
+            std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+            if (!res->next()) {
+                conn->con_->rollback();
+                std::cerr << "registerUser: name check returned no row" << std::endl;
+                return ERROR_REGISTER;
+            }
+            if (res->getInt(1) > 0) {
+                conn->con_->rollback();
+                std::cout << "注册失败: 用户名已存在, name=" << name << std::endl;
+                return ERROR_NAME_EXIST;
+            }
         }
-        else if (result == ERROR_NAME_EXIST) {
-            int result = res->getInt("result");
-            std::cout << "Result: " << result << "," << "Message: Name exists\n";
-            return result;
+
+        // 3. 检查邮箱是否已存在
+        {
+            std::unique_ptr<sql::PreparedStatement> pstmt(
+                conn->con_->prepareStatement(
+                    "SELECT COUNT(*) FROM `user` WHERE `email` = ?"));
+            pstmt->setString(1, email);
+            std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+            if (!res->next()) {
+                conn->con_->rollback();
+                std::cerr << "registerUser: email check returned no row" << std::endl;
+                return ERROR_REGISTER;
+            }
+            if (res->getInt(1) > 0) {
+                conn->con_->rollback();
+                std::cout << "注册失败: 邮箱已存在, email=" << email << std::endl;
+                return ERROR_EMAIL_EXIST;
+            }
         }
-        else if (result == ERROR_EMAIL_EXIST) {
-            int result = res->getInt("result");
-            std::cout << "Result: " << result << "," << "Message: Email exists\n";
-            return result;
+
+        // 4. 分配新 uid：UPDATE userid 自增，再用 LAST_INSERT_ID 取回本次自增后的值
+        //    用 LAST_INSERT_ID(id+1) 是 MySQL 经典写法，连接级安全，避免并发下二次 SELECT 拿到别人的值
+        {
+            std::unique_ptr<sql::PreparedStatement> pstmt(
+                conn->con_->prepareStatement(
+                    "UPDATE `userid` SET `id` = LAST_INSERT_ID(`id` + 1)"));
+            int affected = pstmt->executeUpdate();
+            if (affected == 0) {
+                conn->con_->rollback();
+                std::cerr << "注册失败: userid 表为空或未初始化，无法分配 uid" << std::endl;
+                return ERROR_REGISTER;
+            }
         }
-	}
-	catch (sql::SQLException& e) {
-		std::cerr << "SQLException: " << e.what();
-		std::cerr << " (MySQL error code: " << e.getErrorCode();
-		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
-		return ERROR_REGISTER;
-	}
+
+        int newId = 0;
+        {
+            std::unique_ptr<sql::PreparedStatement> pstmt(
+                conn->con_->prepareStatement("SELECT LAST_INSERT_ID()"));
+            std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+            if (!res->next()) {
+                conn->con_->rollback();
+                std::cerr << "注册失败: 无法获取 LAST_INSERT_ID" << std::endl;
+                return ERROR_REGISTER;
+            }
+            newId = res->getInt(1);
+            if (newId <= 0) {
+                conn->con_->rollback();
+                std::cerr << "注册失败: 非法 uid=" << newId << std::endl;
+                return ERROR_REGISTER;
+            }
+        }
+
+        // 5. 插入用户
+        //    注意：password 这里按原样入库。如果上层还没做哈希，建议在这里或上层先 bcrypt 哈希，
+        //    不要把明文密码直接写库。
+        {
+            std::unique_ptr<sql::PreparedStatement> pstmt(
+                conn->con_->prepareStatement(
+                    "INSERT INTO `user` (`uid`, `name`, `email`, `password`) "
+                    "VALUES (?, ?, ?, ?)"));
+            pstmt->setInt(1, newId);
+            pstmt->setString(2, name);
+            pstmt->setString(3, email);
+            pstmt->setString(4, password);
+            int rows = pstmt->executeUpdate();
+            if (rows != 1) {
+                conn->con_->rollback();
+                std::cerr << "注册失败: INSERT 影响行数异常 rows=" << rows << std::endl;
+                return ERROR_REGISTER;
+            }
+        }
+
+        // 6. 提交事务
+        conn->con_->commit();
+        // autocommit 由 deferAutoCommit 统一恢复，这里不用手动 setAutoCommit(true)
+
+        // 7. 提交成功后再更新布隆过滤器（放事务外，避免事务回滚但 Bloom 已写入的不一致）
+        std::cout << "注册成功, uid: " << newId << std::endl;
+        auto bloomBf = MysqlManager::getInstance()->getBloomFilter();
+        if (bloomBf) {
+            bloomBf->add((uint64_t)newId);
+            bloomBf->add(name);
+            bloomBf->saveToRedis("bloom:user_search");
+        }
+        return SUCCESS;
+    }
+    catch (sql::SQLException& e) {
+        try {
+            conn->con_->rollback();
+        } catch (...) {}
+        std::cerr << "SQLException: " << e.what()
+                  << " (MySQL error code: " << e.getErrorCode()
+                  << ", SQLState: " << e.getSQLState() << ")" << std::endl;
+        return ERROR_REGISTER;
+    }
 }
 
 int MysqlDao::userLogin(std::string name, std::string password, std::shared_ptr<UserInfo> userInfo)

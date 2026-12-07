@@ -6,6 +6,7 @@
 #include <boost/beast.hpp>
 #include <boost/beast/http.hpp>
 #include <boost/asio/ip/tcp.hpp>
+#include <boost/asio/ssl.hpp>
 #include <memory>
 #include <mutex>
 #include <boost/uuid/uuid_io.hpp>
@@ -76,35 +77,36 @@
 namespace beast = boost::beast;         // from <boost/beast.hpp>
 namespace http = boost::beast::http;           // from <boost/beast/http.hpp>
 namespace net = boost::asio;            // from <boost/asio.hpp>
-using tcp = boost::asio::ip::tcp;       // from <boost/asio/ip/tcp.hpp>
+using tcp = boost::asio::ip::tcp;
+namespace ssl = boost::asio::ssl;   // from <boost/asio/ssl.hpp>
 enum ERROE_CODR
 {
     ERROR_JSON = -1024, // json 解析失败    
-    ERROR_RPC, // 调用邮箱认证的时候，Rpc调用失败
-    ERROR_VERIFYCODE, // 注册时，输入了错误的验证码
-    ERROR_REGISTER, // 注册失败
-    ERROR_NAME_EXIST, // 注册时，用户名已存在
-    ERROR_EMAIL_EXIST, // 注册时，邮箱已存在
-    ERROR_CONNECT_GRPC, // 连接gRpc失败
-    ERROR_USER_NOT_EXIST, // 登陆时用户不存在
-    ERROR_PASSWORD, // 登陆时密码错误
-    ERROR_LOGIN, // 登录失败
-    ERROR_RPC_CON_STATUSSERVER, // 登陆时，访问StatusServer失败
-    REDISCONNPOOL_BUSY, // 没有空闲的 redis 连接
-    ERROR_INVALIDUID,// 登陆验证时 uid 不存在
-    ERROR_INVALIDTOKEN,// 登陆验证是 token 不匹配
-    ERROR_SEARCH_INVALIDNAME, // 查找的用户名不存在
-    ERROR_SEARCH_INVALIDUID, // 查找的用户的uid不存在
-    ERROR_MULTIPLE_FRIEND_APPLY, // 好友申请已经存在
-    ERROR_FRIEND_APPLY, // 执行好友申请的逻辑时，在数据库的层面出现错误
-    ERROR_FIND_PEER_IP, // 在reids查找对方所在的ChatServer时，出现错误
-    ERROR_RPC_VISIT_CHATSERVER, // 在使用rpc访问别的ChatServer的时候出现错误
-    ERROR_GET_FRIEND_APPLY_LIST,// 在获取用户的好友申请列表的时候出现错误
-    ERROR_AUTH_APPLY, // 更新好友申请状态的时候出现错误
-    ERROR_GET_FRIEND_LIST,// 获取好友列表出现错误
-    ERROR_FIND_CONN_IN_RPCPOOLS, // 
-    ERROR_ADD_FRIEND_RELATION,
-    ERROR_MODIFLY_APPLY_STATUS_FAILED, // 修改好友状态失败
+    ERROR_RPC = -1023, // 调用邮箱认证的时候，Rpc调用失败
+    ERROR_VERIFYCODE = -1022, // 注册时，输入了错误的验证码
+    ERROR_REGISTER = -1021, // 注册失败
+    ERROR_NAME_EXIST = -1020, // 注册时，用户名已存在
+    ERROR_EMAIL_EXIST = -1019, // 注册时，邮箱已存在
+    ERROR_CONNECT_GRPC = -1018, // 连接gRpc失败
+    ERROR_USER_NOT_EXIST = -1017, // 登陆时用户不存在
+    ERROR_PASSWORD = -1016, // 登陆时密码错误
+    ERROR_LOGIN = -1015, // 登录失败
+    ERROR_RPC_CON_STATUSSERVER = -1014, // 登陆时，访问StatusServer失败
+    REDISCONNPOOL_BUSY = -1013, // 没有空闲的 redis 连接
+    ERROR_INVALIDUID = -1012,// 登陆验证时 uid 不存在
+    ERROR_INVALIDTOKEN = -1011,// 登陆验证是 token 不匹配
+    ERROR_SEARCH_INVALIDNAME = -1010, // 查找的用户名不存在
+    ERROR_SEARCH_INVALIDUID = -1009, // 查找的用户的uid不存在
+    ERROR_MULTIPLE_FRIEND_APPLY = -1008, // 好友申请已经存在
+    ERROR_FRIEND_APPLY = -1007, // 执行好友申请的逻辑时，在数据库的层面出现错误
+    ERROR_FIND_PEER_IP = -1006, // 在reids查找对方所在的ChatServer时，出现错误
+    ERROR_RPC_VISIT_CHATSERVER = -1005, // 在使用rpc访问别的ChatServer的时候出现错误
+    ERROR_GET_FRIEND_APPLY_LIST = -1004,// 在获取用户的好友申请列表的时候出现错误
+    ERROR_AUTH_APPLY = -1003, // 更新好友申请状态的时候出现错误
+    ERROR_GET_FRIEND_LIST = -1002,// 获取好友列表出现错误
+    ERROR_FIND_CONN_IN_RPCPOOLS = -1001, // 
+    ERROR_ADD_FRIEND_RELATION = -1000,
+    ERROR_MODIFLY_APPLY_STATUS_FAILED = -1009, // 修改好友状态失败
     SUCCESS = 0,
 };
 enum REQUEST_ID
