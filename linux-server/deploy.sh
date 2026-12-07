@@ -47,7 +47,7 @@ else
     (cd docker && bash gen_certs.sh "${1:-}")
 fi
 
-# 4. 启动基础设施（MySQL 主从 + Redis 哨兵 + Nginx）
+# 4. 启动基础设施（MySQL 主从 + Redis 哨兵 + Nginx + 监控）
 echo ""
 echo "=== [4/6] 启动基础设施 ==="
 sh docker-start.sh
@@ -69,7 +69,8 @@ sh start-all.sh
 echo ""
 echo "=========================================="
 echo "  部署完成！"
-echo "  验证秒杀:  curl http://localhost:8100/products"
+echo "  验证认证服务:  curl -k https://localhost:8080/metrics"
+echo "  监控 Prometheus: http://<公网IP>:19090   Grafana: http://<公网IP>:3000"
 echo "  查看日志:  tail -f logs/StatusServer.log"
 echo "  查看进程:  ps aux | grep bin/"
 echo "=========================================="
