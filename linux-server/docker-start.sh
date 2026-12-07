@@ -1,8 +1,7 @@
 #!/bin/bash
 # Docker 基础设施启动脚本 —— 裸机部署（C++ 服务跑宿主机，Docker 只跑基础设施）
 # 用法: sh docker-start.sh（在 linux-server/ 目录下执行）
-# 启动: MySQL 主从(2) + Redis 主从(3) + Redis 哨兵(3) + Nginx(1)
-# 注: 复用 docker-compose.yml 的配置文件和端口映射
+# 启动: MySQL 主从(2) + Redis 主从(3) + Redis 哨兵(3) + Nginx(1) + 监控(Prometheus/Grafana)
 
 set -e
 
@@ -84,6 +83,13 @@ docker start nginx 2>/dev/null || docker run -d --restart=always --name nginx \
   -v $(pwd)/docker/certs:/etc/nginx/certs:ro \
   -v $(pwd)/../client/React/dist:/usr/share/nginx/html:ro \
   nginx:alpine
+
+# ==================== 监控（Prometheus + Grafana，host 网络抓宿主机 /metrics）====================
+echo "=== 启动 Prometheus ==="
+docker start prometheus 2>/dev/null || docker run -d --restart=always --name prometheus --network host -v $(pwd)/docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro prom/prometheus --config.file=/etc/prometheus/prometheus.yml --web.listen-address=:19090
+
+echo "=== 启动 Grafana ==="
+docker start grafana 2>/dev/null || docker run -d --restart=always --name grafana --network host -e GF_SECURITY_ADMIN_PASSWORD=admin -v $(pwd)/docker/grafana/provisioning:/etc/grafana/provisioning:ro -v $(pwd)/docker/grafana/dashboards:/var/lib/grafana/dashboards:ro grafana/grafana
 
 # ==================== 等待就绪 ====================
 echo "=== 等待 MySQL master 就绪 ==="

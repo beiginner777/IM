@@ -2,7 +2,7 @@
 # 启动所有 C++ 服务（裸机二进制，需先编译好 bin/）
 # 用法: sh start-all.sh
 # 前提: 先跑 sh docker-start.sh 启动 MySQL/Redis，且 bin/ 下有编译产物
-# 配置: 每个服务用 IM_CONFIG 环境变量加载各自的 config.local.ini（裸机配置，与容器化 config.ini 独立）
+# 配置: 每个服务用 IM_CONFIG 环境变量加载各自的 config.local.ini（裸机配置）
 
 set -e
 
