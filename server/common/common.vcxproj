@@ -109,7 +109,9 @@
     <ClCompile Include="ConfigManager.cpp" />
     <ClCompile Include="crypto\BCryptHasher.cpp" />
     <ClCompile Include="crypto\bcrypt_impl.c" />
+    <ClCompile Include="DynamicConfig.cpp" />
     <ClCompile Include="MessageDeduplicator.cpp" />
+    <ClCompile Include="MetricsRegistry.cpp" />
     <ClCompile Include="RedisLocker.cpp" />
     <ClCompile Include="AlertManager.cpp" />
     <ClCompile Include="BloomFilter.cpp" />
