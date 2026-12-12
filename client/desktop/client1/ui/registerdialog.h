@@ -6,7 +6,7 @@
 #include <map>
 #include <functional>
 #include <unordered_map>
-#include "widgets/timerbtn.h"
+#include "ui/timerbtn.h"
 
 namespace Ui {
 class RegisterDialog;

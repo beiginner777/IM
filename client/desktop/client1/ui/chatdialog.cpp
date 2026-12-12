@@ -10,7 +10,7 @@
 #include "offlinedialog.h"
 #include "contactuserwidget.h"
 #include "data/loadlocaldata.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 ChatDialog::ChatDialog(QWidget *parent) :
     QDialog(parent),
@@ -717,17 +717,17 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
                 if(status == MsgStatus::UN_READ){
                     info->_state = TRANSFER_STATE::Upload_Failed;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Failed
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Failed
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }else if(status == MsgStatus::READED) {
                     info->_state = TRANSFER_STATE::Upload_Finish;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Finish
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Finish
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }else if(status == MsgStatus::SEND_FAILED){
                     info->_state = TRANSFER_STATE::Upload_Failed;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Failed
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Failed
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }
                 UserManager::GetInstance()->add_trans_file(content, info);
@@ -767,13 +767,15 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
                 QJsonDocument send_doc(send_obj);
                 QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
 
+                if(content == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+                qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << content;
                 emit FileUploadMsg::GetInstance()->signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
 
                 base = std::make_shared<ImageDataBase>(info,message_id,uuidString,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                                                     CHAT_MSG_TYPE::PIC_MSG,sender_id,recv_id,status,chat_time);
 
                 // 将这个文件的下载信息添加到数据库
-                emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Downloading
+                emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Downloading
                                                                          ,TRANSFER_TYPE::Download,"");
                 }
 
@@ -790,17 +792,17 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
                 if(status == MsgStatus::UN_READ){
                     info->_state = TRANSFER_STATE::Upload_Failed;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Failed
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Failed
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }else if(status == MsgStatus::READED) {
                     info->_state = TRANSFER_STATE::Upload_Finish;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Finish
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Finish
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }else if(status == MsgStatus::SEND_FAILED){
                     info->_state = TRANSFER_STATE::Upload_Failed;
                     // 将这个文件的上传信息添加到数据库
-                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Upload_Failed
+                    emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Upload_Failed
                                                                              ,TRANSFER_TYPE::Upload,"");
                 }
                 UserManager::GetInstance()->add_trans_file(content, info);
@@ -838,13 +840,15 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
                 QJsonDocument send_doc(send_obj);
                 QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
 
+                if(content == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+                qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << content;
                 emit FileUploadMsg::GetInstance()->signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
 
                 base = std::make_shared<ImageDataBase>(info,message_id,uuidString,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                                                     CHAT_MSG_TYPE::FILE_MSG,sender_id,recv_id,status,chat_time);
 
                 // 将这个文件的下载信息添加到数据库
-                emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, 0, local_path,TRANSFER_STATE::Downloading
+                emit LoadLocalData::GetInstance()->signalAddTransferToDb(content, 0, info->total_size_, local_path,TRANSFER_STATE::Downloading
                                                                          ,TRANSFER_TYPE::Download,"");
             }
 

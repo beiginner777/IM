@@ -2,7 +2,7 @@
 #define ADDUSERITEM_H
 
 #include "core/global.h"
-#include "widgets/listitembase.h"
+#include "ui/listitembase.h"
 
 namespace Ui {
 class AddUserItem;

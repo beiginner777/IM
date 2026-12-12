@@ -2,7 +2,7 @@
 #include "ui_findsuccessdialog.h"
 #include "applyfriend.h"
 #include "data/usermanager.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 FindSuccessDialog::FindSuccessDialog(QWidget *parent) :
     QDialog(parent),

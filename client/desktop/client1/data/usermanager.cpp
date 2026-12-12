@@ -11,6 +11,7 @@ void UserManager::setUserInfo(std::shared_ptr<UserInfo> user_info) {
 
 void UserManager::setToken(QString token)
 {
+    std::lock_guard<std::mutex> lock(token_mutex_);
     token_ = token;
 }
 
@@ -345,10 +346,21 @@ QString UserManager::get_file_path(QString md5)
 
 std::shared_ptr<MsgInfo> UserManager::get_trans_file(QString name)
 {
+    std::lock_guard<std::mutex> lock(uploads_mutex_);
     if(trans_files_.count(name)){
         return trans_files_[name];
     }
     return nullptr;
+}
+
+void UserManager::del_trans_file(QString name) {
+    std::lock_guard<std::mutex> lock(uploads_mutex_);
+    auto iter = trans_files_.find(name);
+    if(iter != trans_files_.end()) {
+        qDebug() << "del " << name << " in trans_files success.";
+        trans_files_.erase(iter);
+    }
+    qDebug() << "del " << name << " in trans_files failed.";
 }
 
 void UserManager::add_download_file(QString file, std::shared_ptr<DownloadFileInfo> file_info)
@@ -369,8 +381,10 @@ bool UserManager::remove_download_file(QString file)
     auto iter = download_files_.find(file);
     if(iter != download_files_.end()){
         download_files_.erase(iter);
+        qDebug() << "del download_file: " << file << " failed.";
         return true;
     }
+    qDebug() << "del download_file: " << file << " success.";
     return false;
 }
 

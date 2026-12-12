@@ -4,7 +4,7 @@
 #include <QWidget>
 #include "core/userdata.h"
 #include "data/chatthreaddata.h"
-#include "widgets/chatitembase.h"
+#include "ui/chatitembase.h"
 
 namespace Ui {
 class ChatInterface;

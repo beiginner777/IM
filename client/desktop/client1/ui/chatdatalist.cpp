@@ -2,7 +2,7 @@
 #include "loadlocaldata.h"
 #include "usermanager.h"
 #include "fileuploadmsg.h"
-#include "dialogs/imageviewerdialog.h"
+#include "ui/imageviewerdialog.h"
 
 ChatDataList::ChatDataList(QWidget *parent)
    : QWidget(parent)
@@ -256,6 +256,7 @@ void ChatDataModel::appendChatDataItem(std::shared_ptr<ChatDataBase> data)
         item.diffSeconds_ = diff_seconds_;
     }
     QString unique_id = data->GetUniqueId();
+    qDebug() << "[ChatDataModel] unique_name = " << data->GetContent() << ", unique_id = " << unique_id << " msg_type = " << data->GetMsgType();
     if(unique_id != ""){
         row_by_id_[unique_id] = row;
         item.unique_id_ = unique_id;
@@ -280,6 +281,7 @@ void ChatDataModel::appendChatDataItem(std::shared_ptr<ChatDataBase> data)
         // to do ... mime_type_ =
 
         item.file_ = trans_file_info;
+
 
         if(msg_info->_state == TRANSFER_STATE::Uploading){
             emit FileUploadMsg::GetInstance()->signalContinueUploadFile(data->GetContent());
@@ -418,7 +420,7 @@ void ChatDataModel::updateFileTransfer(const QString &unique_id, qint64 trans, q
     }
     const int row = it.value();
     if (row < 0 || row >= int(items_.size())){
-        qDebug() << "[ERROR]: row is illegal.";
+        qDebug() << "[DEBUG]: row is illegal.";
         return;
     }
     ChatDataItem &item = items_[row];
@@ -432,6 +434,69 @@ void ChatDataModel::updateFileTransfer(const QString &unique_id, qint64 trans, q
     }
     const QModelIndex idx = index(row, 0);
     emit dataChanged(idx, idx);
+}
+
+void ChatDataModel::updateFileTransferStatus(const QModelIndex& idx)
+{
+    qDebug() << "update file_trans_info state by hand ...";
+    QString unique_id = idx.data(ChatDataModel::ChatDataItemRoles::UniqueIdRole).toString();
+    int file_row = row_by_id_[unique_id]; // 获取文件消息框的行号
+    QString unique_name = findContentByUniquqid(unique_id);
+    qDebug() << "[ChatDataModel] unique_name = " << unique_name << ", unique_id = " << unique_id << ", file_row = " << file_row;
+    if(unique_name == "") {
+        qDebug() << "[ChatDataModel] update file trans_status failed.";
+        return;
+    }
+    ChatDataItem &item = items_[file_row];
+    TRANSFER_STATE state = item.file_.transfer_status_;
+    TRANSFER_STATE new_state = TRANSFER_STATE::None;
+    if(state == TRANSFER_STATE::Download_Finish || state == TRANSFER_STATE::Upload_Finish){
+        new_state =  state;
+        qDebug() << "文件：" << unique_name << " 已经传输完成.";
+    }
+    if(state == TRANSFER_STATE::Downloading){
+        qDebug() << "文件：" << unique_name << " 暂停下载";
+        new_state = TRANSFER_STATE::Download_Paused;
+    }
+    if(state == TRANSFER_STATE::Uploading){
+        qDebug() << "文件：" << unique_name << " 暂停上传.";
+        UserManager::GetInstance()->PauseTransFileByName(unique_name);
+        new_state = TRANSFER_STATE::Upload_Paused;
+    }
+    if(state == TRANSFER_STATE::Download_Failed){
+        qDebug() << "文件：" << unique_name << " 重新下载.";
+        new_state = TRANSFER_STATE::Downloading;
+    }
+    if(state == TRANSFER_STATE::Upload_Failed){
+        qDebug() << "文件: " << unique_name << " 重新上传";
+        new_state = TRANSFER_STATE::Uploading;
+    }
+    if(state == TRANSFER_STATE::Download_Paused){
+        qDebug() << "文件：" << unique_name << " 继续下载";
+        new_state = TRANSFER_STATE::Downloading;
+    }
+    if(state == TRANSFER_STATE::Upload_Paused) {
+        qDebug() << "文件：" << unique_name << " 继续上传";
+        UserManager::GetInstance()->ResumeTransFileByName(unique_name);
+        new_state = TRANSFER_STATE::Uploading;
+    }
+    std::shared_ptr<MsgInfo> trans_info = UserManager::GetInstance()->get_trans_file(unique_name);
+    // 修改数据库传输状态
+    emit LoadLocalData::GetInstance()->signalSaveTransferToDb(unique_name, trans_info->current_size_, trans_info->total_size_, (int)new_state, int(TRANSFER_TYPE::Upload),"");
+    // 修改UserManager传输状态
+    trans_info->_state = new_state;
+    // 修改Model传输状态
+    item.file_.transfer_status_ = new_state;
+    const QModelIndex i = index(file_row, 0);
+    emit dataChanged(i, i);
+
+    if(new_state == TRANSFER_STATE::Uploading){
+        // 继续上传
+        emit FileUploadMsg::GetInstance()->signalContinueUploadFile(unique_name);
+    }else if(new_state == TRANSFER_STATE::Downloading){
+        // 继续下载
+        emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(unique_name);
+    }
 }
 
 void ChatDataModel::slotUpdateUploadStatus(QString unique_name)
@@ -490,8 +555,10 @@ void ChatDataModel::slotUpdateDownloadStatus(QString unique_name)
     int total_size = trans_info->total_size_;
     TRANSFER_STATE trans_status = trans_info->_state;
     QString error = "";
+
     // 更新这个图标
     this->updateFileTransfer(unique_id, trans_size, total_size, trans_status, error);
+
     const QModelIndex idx = index(file_row, 0);
     emit dataChanged(idx, idx);
 
@@ -514,59 +581,9 @@ void ChatDataModel::slotUpdateDownloadStatus(QString unique_name)
     }
 }
 
-void ChatDataModel::slotChangeTransStatus(QString unique_name)
+void ChatDataModel::slotChangeTransStatus(const QModelIndex& index)
 {
-    // 获取文件消息框的uuid
-    QString unique_id = uuid_by_content_[unique_name];
-    // 获取文件消息框的行号
-    int file_row = row_by_id_[unique_id];
-    ChatDataItem &item = items_[file_row];
-    TRANSFER_STATE state = item.file_.transfer_status_;
-    TRANSFER_STATE new_state = TRANSFER_STATE::None;
-    if(state == TRANSFER_STATE::Download_Finish || TRANSFER_STATE::Upload_Finish){
-        qDebug() << "文件：" << unique_name << " 已经传输完成.";
-    }
-    if(state == TRANSFER_STATE::Downloading){
-        qDebug() << "文件：" << unique_name << " 暂停下载";
-        new_state = TRANSFER_STATE::Download_Paused;
-    }
-    if(state == TRANSFER_STATE::Uploading){
-        qDebug() << "文件：" << unique_name << " 暂停上传.";
-        new_state = TRANSFER_STATE::Upload_Paused;
-    }
-    if(state == TRANSFER_STATE::Download_Failed){
-        qDebug() << "文件：" << unique_name << " 重新下载.";
-        new_state = TRANSFER_STATE::Downloading;
-    }
-    if(state == TRANSFER_STATE::Upload_Failed){
-        qDebug() << "文件: " << unique_name << " 重新上传";
-        new_state = TRANSFER_STATE::Uploading;
-    }
-    if(state == TRANSFER_STATE::Download_Paused){
-        qDebug() << "文件：" << unique_name << " 继续下载";
-        new_state = TRANSFER_STATE::Downloading;
-    }
-    if(state == TRANSFER_STATE::Upload_Paused){
-        qDebug() << "文件：" << unique_name << " 继续上传";
-        new_state = TRANSFER_STATE::Uploading;
-    }
-    std::shared_ptr<MsgInfo> trans_info = UserManager::GetInstance()->get_trans_file(unique_name);
-    // 修改数据库传输状态
-    emit LoadLocalData::GetInstance()->signalSaveTransferToDb(unique_name, trans_info->current_size_, trans_info->total_size_, new_state, int(TRANSFER_TYPE::Upload),"");
-    // 修改UserManager传输状态
-    trans_info->_state = new_state;
-    // 修改Model传输状态
-    item.file_.transfer_status_ = new_state;
-    const QModelIndex idx = index(file_row, 0);
-    emit dataChanged(idx, idx);
-
-    if(new_state == TRANSFER_STATE::Uploading){
-        // 继续上传
-        emit FileUploadMsg::GetInstance()->signalContinueUploadFile(unique_name);
-    }else if(new_state == TRANSFER_STATE::Downloading){
-        // 继续下载
-        emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(unique_name);
-    }
+    this->updateFileTransferStatus(index);
 }
 
 int ChatDataModel::rowCount(const QModelIndex &parent) const
@@ -622,6 +639,16 @@ QVariant ChatDataModel::data(const QModelIndex &index, int role) const
     default:
         return QVariant();
     }
+}
+
+QString ChatDataModel::findContentByUniquqid(QString unique_id)
+{
+    for(auto iter = uuid_by_content_.begin(); iter != uuid_by_content_.end(); iter++) {
+        if(iter.value() == unique_id) {
+            return iter.key();
+        }
+    }
+    return "";
 }
 
 ChatDataDelegate::ChatDataDelegate(ChatDataView *view, QObject *parent)
@@ -714,6 +741,11 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     QDateTime time = index.data(ChatDataModel::ChatDataItemRoles::ChatTimeRole).toDateTime();
     int diffSeconds = index.data(ChatDataModel::ChatDataItemRoles::DiffSecondsRole).toInt();
     QString unique_id = index.data(ChatDataModel::ChatDataItemRoles::UniqueIdRole).toString();
+    int trans_status = index.data(ChatDataModel::ChatDataItemRoles::FileTransferStatusRole).toInt();
+
+    if(trans_status == TRANSFER_STATE::Downloading) {
+        content = ":/res/jerry.jpg";
+    }
 
     // 根据消息类型绘制Item
     const int margin = 5; // 每条消息的主体与边界的间隔
@@ -824,7 +856,6 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     painter->setFont(font);
     QRect contentRect = bubbleRect.adjusted(pad.left(), pad.top(), -pad.right(), -pad.bottom());
 
-    //drawContent(painter, index, msg_type, font, contentRect);
     painter->save();
     {
         QPainterPath clip;
@@ -857,10 +888,24 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     if (isSelf) {
         QString statusText;
         QColor statusColor;
-        switch (static_cast<MsgStatus>(status)) {
-        case MsgStatus::UN_READ: statusText = "●"; statusColor = QColor(255, 165, 0); break;
-        case MsgStatus::READED: statusText = "✓"; statusColor = QColor(150, 150, 150); break;
-        case MsgStatus::SEND_FAILED: statusText = "!"; statusColor = QColor(255, 0, 0); break;
+        if(msg_type == CHAT_MSG_TYPE::TEXT_MSG) {
+            switch (static_cast<MsgStatus>(status)) {
+            case MsgStatus::UN_READ: statusText = "●"; statusColor = QColor(255, 165, 0); break;
+            case MsgStatus::READED: statusText = "✓"; statusColor = QColor(150, 150, 150); break;
+            case MsgStatus::SEND_FAILED: statusText = "!"; statusColor = QColor(255, 0, 0); break;
+            }
+        } else {
+            switch(static_cast<TRANSFER_STATE>(trans_status)) {
+            case TRANSFER_STATE::None: statusText = "?"; statusColor = QColor(255,0,0);break;
+            case TRANSFER_STATE::Uploading: statusText = "●"; statusColor = QColor(255, 165, 0); break;
+            case TRANSFER_STATE::Upload_Paused: statusText = "●"; statusColor = QColor(255, 165, 0); break;
+            case TRANSFER_STATE::Upload_Finish: statusText = "✓"; statusColor = QColor(150, 150, 150); break;
+            case TRANSFER_STATE::Upload_Failed: statusText = "!"; statusColor = QColor(255, 0, 0); break;
+            case TRANSFER_STATE::Downloading: statusText = "●"; statusColor = QColor(255, 165, 0); break;
+            case TRANSFER_STATE::Download_Paused: statusText = "●"; statusColor = QColor(255, 165, 0); break;
+            case TRANSFER_STATE::Download_Finish: statusText = "✓"; statusColor = QColor(150, 150, 150); break;
+            case TRANSFER_STATE::Download_Failed: statusText = "!"; statusColor = QColor(255, 0, 0); break;
+            }
         }
         //qDebug() << "[Debug] statusText = " << statusText << ", context = " << content;
         QRect statusRect(timeRect.left() - 25, timeRect.top(), 20, 20);
@@ -892,7 +937,7 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
         painter->drawRoundedRect(bubbleRect, 8, 8);
     }
 
-    // ====== 改变文件传输的状态 =====
+    // ====== 改变文件传输的状态 (上传 --> 下载 or 下载 --> 上传)=====
     bool trans_state = false;
     if (m_view && m_view->pressIndex() == index && msg_type == FILE_MSG) {
         QRect itemRect = option.rect;
@@ -908,7 +953,7 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
     if (trans_state) {
         // 修改model去修改
-        emit signalChangeTransStatus(content);
+        emit signalChangeTransStatus(index);
         m_view->setPressIndex(); // 设置为空，防止下次渲染出现错误
     }
 
@@ -945,6 +990,83 @@ void ChatDataDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     }
 
     painter->restore();
+}
+
+QRect ChatDataDelegate::bubbleRectForIndex(const QModelIndex &index, const QRect &itemRect) const
+{
+    // 常量要和 paint 保持一致
+    const int margin = 5;
+    const int avatarSize = 40;
+
+    const int userType = index.data(ChatDataModel::ChatDataItemRoles::ChatUserRole).toInt();
+    const ChatRole user = static_cast<ChatRole>(userType);
+
+    // 系统消息没有气泡
+    if (user == ChatRole::System) {
+        return QRect();
+    }
+
+    const bool isSelf = (user == ChatRole::self);
+
+    QRect avatarRect;
+    if (isSelf) {
+        avatarRect = QRect(itemRect.right() - margin - avatarSize,
+                           itemRect.top() + margin,
+                           avatarSize, avatarSize);
+    } else {
+        avatarRect = QRect(itemRect.left() + margin,
+                           itemRect.top() + margin,
+                           avatarSize, avatarSize);
+    }
+
+    QRect nameRect;
+    if (isSelf) {
+        nameRect = QRect(itemRect.left() + margin,
+                         itemRect.top() + margin,
+                         itemRect.width() - 2 * margin - avatarSize - 20, 20);
+    } else {
+        nameRect = QRect(avatarRect.right() + margin,
+                         itemRect.top() + margin,
+                         itemRect.width() - 2 * margin - avatarSize - 20, 20);
+    }
+
+    const CHAT_MSG_TYPE msg_type = msgTypeOf(index);
+    const QFont font("Microsoft YaHei", 14);
+    const QMargins pad = bubblePaddingForType(msg_type);
+
+    const int maxBubbleWidth = int(itemRect.width() * 0.7);
+    const int maxContentWidth = maxBubbleWidth - (pad.left() + pad.right());
+
+    const QSize contentSize = measureContentSize(index, msg_type, font, maxContentWidth);
+
+    int bubbleW = std::min(contentSize.width() + pad.left() + pad.right(), maxBubbleWidth);
+    bubbleW = std::max(bubbleW, 40);
+
+    int bubbleH = contentSize.height() + pad.top() + pad.bottom();
+    bubbleH = std::max(bubbleH, 40);
+
+    // 最小气泡尺寸兜底（按类型，与 paint 保持一致）
+    auto minBubbleSizeForType = [](CHAT_MSG_TYPE t)->QSize {
+        switch (t) {
+        case PIC_MSG:  return QSize(100, 80);
+        case FILE_MSG: return QSize(200, 56);
+        case TEXT_MSG:
+        default:       return QSize(40, 40);
+        }
+    };
+
+    const QSize minB = minBubbleSizeForType(msg_type);
+    bubbleW = std::max(bubbleW, minB.width());
+    bubbleH = std::max(bubbleH, minB.height());
+
+    if (isSelf) {
+        return QRect(avatarRect.left() - margin - bubbleW,
+                     nameRect.bottom() + 5,
+                     bubbleW, bubbleH);
+    }
+    return QRect(avatarRect.right() + margin,
+                 nameRect.bottom() + 5,
+                 bubbleW, bubbleH);
 }
 
 void ChatDataDelegate::drawAvatar(QPainter *painter, const QRect &rect, const QModelIndex &index, const QString icon) const
@@ -1150,8 +1272,9 @@ void ChatDataDelegate::drawTextContent(QPainter* p,
 QSize ChatDataDelegate::measurePicContent(const QModelIndex& index,
                                          int maxContentWidth) const
 {
-    const QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
-    const ChatRole role = static_cast<ChatRole>(index.data(ChatDataModel::ChatDataItemRoles::ChatUserRole).toInt());
+    QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
+    int state = index.data(ChatDataModel::ChatDataItemRoles::FileTransferStatusRole).toInt();
+    if(state == TRANSFER_STATE::Downloading) local_path = ":/res/jerry.jpg";
     QPixmap pm = QPixmap(local_path);
     if (pm.isNull()) {
         // 图片加载失败：用一行文字的高度做兜底
@@ -1175,8 +1298,10 @@ void ChatDataDelegate::drawPicContent(QPainter* p,
                                       const QModelIndex& index,
                                       const QRect& contentRect) const
 {
-    const QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
-    const ChatRole role = static_cast<ChatRole>(index.data(ChatDataModel::ChatDataItemRoles::ChatUserRole).toInt());
+
+    int state = index.data(ChatDataModel::ChatDataItemRoles::FileTransferStatusRole).toInt();
+    QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
+    if(state == TRANSFER_STATE::Downloading) local_path = ":/res/jerry.jpg";
     QPixmap pm = QPixmap(local_path);
     if (pm.isNull()) {
         qDebug() << "[Delegate] local_path = " << local_path;
@@ -1332,9 +1457,11 @@ void ChatDataDelegate::drawFileContent(QPainter* p,
     }
     case TRANSFER_STATE::Upload_Paused:{
         statusText = QString::fromUtf8("文件已暂停上传");
+        break;
     }
     case TRANSFER_STATE::Download_Paused:{
         statusText = QString::fromUtf8("文件已暂停下载");
+        break;
     }
     }
 
@@ -1464,19 +1591,25 @@ void ChatDataView::mousePressEvent(QMouseEvent *event)
 //    ChatDataModel* model = qobject_cast<ChatDataModel*>(this->model());
 //    model->updateFileTransState(content);
 
-    if (index.isValid() && index == m_pressIndex) {
+    if(!index.isValid()) {
+        qDebug("[ChatDataView::mousePressEvent] index is invaild.");
+        return;
+    }
+    if (index == m_pressIndex) {
         // 同一条 item，仅更新鼠标位置
         m_hoverPos = event->pos();
         viewport()->update(visualRect(m_pressIndex));
         QListView::mousePressEvent(event);
-        qDebug() << "emit mouse press event.";
+        qDebug() << "[ChatDataList] press same chatdatalist item.";
         return;
     }
+    // 更新当前点击的条目
     m_pressIndex = index;
     m_pressPos = event->pos();
+    // 更新UI
     viewport()->update(visualRect(m_pressIndex));
     QListView::mousePressEvent(event);
-    qDebug() << "emit mouse press event.";
+    qDebug() << "[ChatDataList] press different chatdatalist item.";
 }
 
 bool ChatDataView::eventFilter(QObject *watched, QEvent *event)

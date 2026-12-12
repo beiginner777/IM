@@ -1,7 +1,7 @@
 #include "tcpthread.h"
 
 #include "tcpmsg.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 #include "data/loadlocaldata.h"
 
 TcpThread::TcpThread()

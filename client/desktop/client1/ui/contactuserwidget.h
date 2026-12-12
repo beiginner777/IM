@@ -2,7 +2,7 @@
 #define CONTACTUSERWIDGET_H
 
 #include "core/global.h"
-#include "widgets/listitembase.h"
+#include "ui/listitembase.h"
 #include "core/userdata.h"
 
 namespace Ui {

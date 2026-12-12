@@ -1,11 +1,11 @@
 #include "chatinterface.h"
 #include "ui_chatinterface.h"
-#include "widgets/chatitembase.h"
-#include "widgets/messagetextedit.h"
+#include "ui/chatitembase.h"
+#include "ui/messagetextedit.h"
 #include "data/usermanager.h"
 #include "network/tcpmsg.h"
-#include "data/fileuploadmsg.h"
-#include "data/chatdatalist.h"
+#include "network/fileuploadmsg.h"
+#include "ui/chatdatalist.h"
 #include "data/loadlocaldata.h"
 
 ChatInterface::ChatInterface(QWidget *parent) :
@@ -220,7 +220,7 @@ void ChatInterface::on_sendButton_clicked()
              textObj["touid"] = peerInfo_->uid_;
              textObj["thread_id"] = thread_id;
              textObj["md5"] = msgList[i]->md5_;
-             textObj["name"] = msgList[i]->unique_name_;
+             textObj["filename"] = msgList[i]->unique_name_;
              textObj["token"] = UserManager::GetInstance()->GetToken();
              textObj["unique_id"] = uuidString;
              textObj["type"] = type;

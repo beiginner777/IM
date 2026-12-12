@@ -5,7 +5,7 @@
 #include <vector>
 #include "core/global.h"
 #include "chatuserwidget.h"
-#include "widgets/statewidget.h"
+#include "ui/statewidget.h"
 #include "core/userdata.h"
 
 class ContactUserWidget;

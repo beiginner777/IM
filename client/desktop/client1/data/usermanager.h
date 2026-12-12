@@ -4,6 +4,7 @@
 #include "core/global.h"
 #include "core/userdata.h"
 #include "chatthreaddata.h"
+#include <mutex>
 
 class UserManager : public QObject,
                     public std::enable_shared_from_this<UserManager>,
@@ -23,7 +24,10 @@ public:
     QString getIcon();
     QString getDesc();
     std::shared_ptr<UserInfo> getUserInfo();
-    QString GetToken() { return token_; }
+    QString GetToken() {
+        std::lock_guard<std::mutex> lock(token_mutex_);
+        return token_;
+    }
     // 设置当前登录用户的token
     void SetToken(QString token) { token_ = token; }
     // 初始化好友申请列表
@@ -95,9 +99,20 @@ public:
     QString get_file_path(QString md5);
 
     // 添加文件传输中 映射关系
-    void add_trans_file(QString name,std::shared_ptr<MsgInfo> image) { trans_files_[name] = image; }
+    void add_trans_file(QString name,std::shared_ptr<MsgInfo> image) {
+        std::lock_guard<std::mutex> lock(uploads_mutex_);
+        trans_files_[name] = image;
+        qDebug() << "add trans_file: " << name << " success.";
+    }
+    // 获取所有传输中的文件（包括图片）信息
+    std::map<QString,std::shared_ptr<MsgInfo>>& getTransFiles() {
+        std::lock_guard<std::mutex> lock(uploads_mutex_);
+        return trans_files_;
+    }
+    // 获取某一个文件的传输信息
     std::shared_ptr<MsgInfo> get_trans_file(QString name);
-    std::map<QString,std::shared_ptr<MsgInfo>>& getTransFiles() { return trans_files_; }
+    // 删除某一个文件的传输信息
+    void del_trans_file(QString name);
 
     // 下载文件的信息
     void add_download_file(QString file, std::shared_ptr<DownloadFileInfo> file_info);
@@ -108,9 +123,8 @@ public:
     void AddUniqueNameByLocalPath(QString local_path, QString unique_name);
     QString GetUniqueNameByLocalPath(QString local_path);
 
-
     // 将文件上传设置为暂停状态
-    bool PauseTransFileByName(QString unique_name,  TRANSFER_STATE transfer_state);
+    bool PauseTransFileByName(QString unique_name, TRANSFER_STATE transfer_state = TRANSFER_STATE::None);
     bool ResumeTransFileByName(QString unique_name);
 
     // 确认对方是否是我的好友
@@ -146,6 +160,8 @@ private:
     std::vector<std::shared_ptr<FriendInfo>> friendList_;
     QMap<int, std::shared_ptr<FriendInfo>> friendMap_;
 
+    mutable std::mutex token_mutex_;
+    mutable std::mutex uploads_mutex_;
     QString token_;
     int chatLoaded_;
     int contactLoaded_;
@@ -187,6 +203,8 @@ private:
     QSet<QString> uploaded_files_;
 
     QHash<QString,QString> unqiue_name_by_local_path_;
+
+
 
 public slots:
     void slotAddFriendRsp(std::shared_ptr<AuthRsp> rsp);

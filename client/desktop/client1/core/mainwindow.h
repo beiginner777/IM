@@ -13,9 +13,9 @@
 
 #include <QMainWindow>
 
-#include "dialogs/logindialog.h"
-#include "dialogs/registerdialog.h"
-#include "dialogs/chatdialog.h"
+#include "ui/logindialog.h"
+#include "ui/registerdialog.h"
+#include "ui/chatdialog.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }

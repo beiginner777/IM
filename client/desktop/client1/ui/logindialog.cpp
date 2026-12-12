@@ -2,7 +2,7 @@
 #include "ui_logindialog.h"
 #include "network/httpmanager.h"
 #include "network/tcpmsg.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 #include <QFile>
 #include <QDebug>
 #include <QLineEdit>

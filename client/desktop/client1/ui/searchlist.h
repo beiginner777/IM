@@ -5,7 +5,7 @@
 #include "loadingdialog.h"
 #include "core/userdata.h"
 #include "findsuccessdialog.h"
-#include "widgets/customizeedit.h"
+#include "ui/customizeedit.h"
 
 class SearchList : public QListWidget
 {

@@ -3,7 +3,7 @@
 
 #include "core/global.h"
 #include "core/userdata.h"
-#include "widgets/clicklabel.h"
+#include "ui/clicklabel.h"
 
 class FriendLabel;
 

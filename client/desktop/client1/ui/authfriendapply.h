@@ -2,8 +2,8 @@
 #define AUTHFRIENDAPPLY_H
 
 #include "core/global.h"
-#include "widgets/clicklabel.h"
-#include "widgets/clickbutton.h"
+#include "ui/clicklabel.h"
+#include "ui/clickbutton.h"
 #include "core/userdata.h"
 #include "friendlabel.h"
 

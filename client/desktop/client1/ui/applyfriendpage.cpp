@@ -4,7 +4,7 @@
 #include "authfriendapply.h"
 #include "network/tcpmsg.h"
 #include "data/loadlocaldata.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 ApplyFriendPage::ApplyFriendPage(QWidget *parent) :
     QWidget(parent),

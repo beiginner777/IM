@@ -3,7 +3,7 @@
 #include "data/usermanager.h"
 #include "data/loadlocaldata.h"
 #include "network/tcpmsg.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 ChatUserList::ChatUserList(QWidget *parent)
     : QListWidget(parent)

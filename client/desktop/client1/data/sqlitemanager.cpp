@@ -1,7 +1,7 @@
 #include "sqlitemanager.h"
 #include "core/userdata.h"
 #include "usermanager.h"
-#include "dialogs/chatuserwidget.h"
+#include "ui/chatuserwidget.h"
 #include "core/userdata.h"
 #include "fileuploadmsg.h"
 

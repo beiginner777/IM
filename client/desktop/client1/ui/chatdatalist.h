@@ -90,6 +90,7 @@ public:
     void updateItemStatus(QString unique_id, MsgStatus status); // 更新消息状态
     void updateMsgChatTime(QString unique_id, QDateTime chat_time); // 更新消息的时间
     void updateFileTransfer(const QString &unique_id, qint64 trans, qint64 total, TRANSFER_STATE st, QString error_reason); // 更新 Pic/File 文件的传输信息
+    void updateFileTransferStatus(const QModelIndex& index); // 只有点击传输中的文件，才会触发这个函数
 
     //void updateFileTransState(QString unique_name);
 
@@ -98,13 +99,17 @@ public:
 public slots:
     void slotUpdateUploadStatus(QString unique_name);
     void slotUpdateDownloadStatus(QString unique_name);
-    void slotChangeTransStatus(QString unique_name);
+    void slotChangeTransStatus(const QModelIndex& index);
 
 protected:
     virtual int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
 private:
+    QString findContentByUniquqid(QString unique_id);
+//    void add_trans_file_info(const QModelIndex& index);
+//    void del_trans_file_info(QString unique_name);
+
     std::deque<ChatDataItem> items_;
     QHash<QString, int> row_by_id_; // unique_id : row
     QHash<QString, QString> uuid_by_content_; // unique_name : unique_id
@@ -164,6 +169,9 @@ public:
     ~ChatDataDelegate();
 
     virtual QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+
+    // 计算某条消息的气泡矩形（与 paint 中绘制的气泡保持一致），供点击命中检测使用
+    QRect bubbleRectForIndex(const QModelIndex &index, const QRect &itemRect) const;
 
 protected:
     virtual void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
@@ -227,7 +235,7 @@ private:
     ChatDataView* m_view;
 
 signals:
-    void signalChangeTransStatus(QString) const;
+    void signalChangeTransStatus(const QModelIndex& index) const;
 
 };
 

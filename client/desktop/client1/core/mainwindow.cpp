@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "network/tcpmsg.h"
-#include "dialogs/offlinedialog.h"
+#include "ui/offlinedialog.h"
 #include "data/loadlocaldata.h"
 #include "data/usermanager.h"
 

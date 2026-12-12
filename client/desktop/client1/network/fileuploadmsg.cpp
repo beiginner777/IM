@@ -2,7 +2,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QHostAddress>
-#include "dialogs/contactuserwidget.h"
+#include "ui/contactuserwidget.h"
 #include "usermanager.h"
 #include "loadlocaldata.h"
 
@@ -25,7 +25,7 @@ FileUploadMsg::FileUploadMsg()
     // 滑动窗口定时器（500ms 扫描窗口内缺失分片）
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &FileUploadMsg::scanWindow);
-    timer_->start(500);
+    timer_->start(3000);
     // 续传逻辑
     connect(this,&FileUploadMsg::signalContinueUploadFile,this,&FileUploadMsg::slotContinueUploadFile);
     // 继续下载逻辑
@@ -51,6 +51,10 @@ void FileUploadMsg::upload_head_icon(REQUEST_ID req_id, int msg_length, QByteArr
     {
         qDebug() << "error code: " << obj["code"].toInt();
         qDebug() << "error message: " << obj["message"].toString();
+        // TODO:需在信号与槽函数传递文件名
+        // TODO：将传输文件删除之后，由槽函数决定是否重传
+        QString unique_name = obj["filename"].toString();
+        UserManager::GetInstance()->del_trans_file(unique_name);
         emit signalUploadHeadIconIsSuccess(false);
         return;
     }
@@ -59,7 +63,7 @@ void FileUploadMsg::upload_head_icon(REQUEST_ID req_id, int msg_length, QByteArr
     int seq = obj["seq"].toInt();
     int last_seq = obj["lastseq"].toInt();
     QString md5 = obj["md5"].toString();
-    QString file_name = obj["file"].toString();
+    QString file_name = obj["filename"].toString();
     int total_size = obj["totol_size"].toInt();
     int trans_size = obj["trans_size"].toInt();
 
@@ -134,13 +138,17 @@ void FileUploadMsg::upload_file(REQUEST_ID req_id, int msg_length, QByteArray da
     {
         qDebug() << "error code: " << obj["code"].toInt();
         qDebug() << "error message: " << obj["message"].toString();
+        // 发送窗口中的分片删除
+        QString filename = obj["filename"].toString();
+        UserManager::GetInstance()->del_trans_file(filename);
+        // TODO：可以传递写一个信号与槽函数，由业务逻辑来决定重传
         return;
     }
     // 解析数据
     int seq = obj["seq"].toInt();
     int last_seq = obj["lastseq"].toInt();
     QString md5 = obj["md5"].toString();
-    QString file_name = obj["file"].toString();
+    QString file_name = obj["filename"].toString();
     int total_size = obj["totol_size"].toInt();
     int trans_size = obj["trans_size"].toInt();
     int type = obj["type"].toInt();
@@ -199,7 +207,7 @@ void FileUploadMsg::upload_file(REQUEST_ID req_id, int msg_length, QByteArray da
 
 void FileUploadMsg::download_file(REQUEST_ID req_id, int msg_length, QByteArray data)
 {
-    //qDebug() << "收到文件下载的回包";
+    qDebug() << "收到文件下载的回包";
     QJsonDocument doc = QJsonDocument::fromJson(data);
     if(doc.isNull()){
         qDebug() << "Failed to create QJsonDocument";
@@ -210,9 +218,16 @@ void FileUploadMsg::download_file(REQUEST_ID req_id, int msg_length, QByteArray 
     // 出现错误
     if(obj["code"].toInt() != ERRORCODE::SUCCESS)
     {
-        //qDebug() << "error code: " << obj["code"].toInt();
-        //qDebug() << "error message: " << obj["message"].toString();
-        //emit signalUploadHeadIconIsSuccess(false);
+        qDebug() << "error code: " << obj["code"].toInt();
+        qDebug() << "error message: " << obj["message"].toString();
+        QString download_file = obj["download_file"].toString();
+        // 检测是否是 头像信息
+        if(UserManager::GetInstance()->get_download_file(download_file)) {
+            UserManager::GetInstance()->remove_download_file(download_file);
+        } else {
+            UserManager::GetInstance()->del_trans_file(download_file);
+        }
+        // TODO：重新发送 / 或者重置MsgInfo，但不删除传输信息
         return;
     }
 
@@ -309,17 +324,17 @@ void FileUploadMsg::download_file(REQUEST_ID req_id, int msg_length, QByteArray 
                 qDebug() << "[DEBUG]: get chat image info success.";
                 qDebug() << "CHAT_MSG_TYPE = " << image->GetMsgType();
             }
-        }*/else{
-            qDebug() << "Unkown Download_File_Type: " << download_file_type;
-        }
+        }*/
         // 通知界面去更新数据
         msg->_state = TRANSFER_STATE::Download_Finish;
         emit signalUpdateDownloadProgress(download_file);
         return;
     }
-    // 通知去更新图标
+    // 通知去更新聊天列表的图片或者文件
     if(download_file_type == Download_File_Type::CHAT_IMAGE || download_file_type == Download_File_Type::CHAT_FILE){
         emit signalUpdateDownloadProgress(download_file);
+    } else{
+        qDebug() << "Unkown Download_File_Type: " << download_file_type;
     }
 
     if((download_file_type == Download_File_Type::CHAT_IMAGE ||
@@ -341,12 +356,14 @@ void FileUploadMsg::download_file(REQUEST_ID req_id, int msg_length, QByteArray 
     send_obj["icon_uid"] = icon_uid;
     QJsonDocument send_doc(send_obj);
     QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
+    if(download_file == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+    qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << download_file;
     emit signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
 }
 
 void FileUploadMsg::imgChatContinueUpload(REQUEST_ID req_id, int msg_length, QByteArray data)
 {
-    //qDebug() << "收到聊天的图片文件续传的回包";
+    qDebug() << "收到聊天的图片文件续传的回包";
     QJsonDocument doc = QJsonDocument::fromJson(data);
     if(doc.isNull()){
         qDebug() << "Failed to create QJsonDocument";
@@ -359,11 +376,18 @@ void FileUploadMsg::imgChatContinueUpload(REQUEST_ID req_id, int msg_length, QBy
     {
         qDebug() << "error code: " << obj["code"].toInt();
         qDebug() << "error message: " << obj["message"].toString();
+        // 发送窗口中的分片删除
+        QString filename = obj["filename"].toString();
+        UserManager::GetInstance()->del_trans_file(filename);
+        if(UserManager::GetInstance()->get_trans_file(filename) == nullptr)
+            qDebug() << "[SyncFile] unique_name = " << filename << " file was deleted.";
+        // TODO：重新发送 / 或者重置MsgInfo，但不删除传输信息
+        // TODO：可以传递写一个信号与槽函数，由业务逻辑来决定重传
         return;
     }
 
     // 解析返回结果
-    QString unique_name = obj["unique_name"].toString();
+    QString filename = obj["filename"].toString();
     QString md5 = obj["md5"].toString();
     int last_ack_seq = obj["last_ack_seq"].toInt();
     int last_seq = obj["last_seq"].toInt();
@@ -372,17 +396,17 @@ void FileUploadMsg::imgChatContinueUpload(REQUEST_ID req_id, int msg_length, QBy
     int uid = obj["uid"].toInt();
 
     // 查看文件是否存在
-    auto msg_info = UserManager::GetInstance()->get_trans_file(unique_name);
+    auto msg_info = UserManager::GetInstance()->get_trans_file(filename);
     if(msg_info == nullptr){
-        qDebug() << "Cant find unique_name = " << unique_name;
+        qDebug() << "Cant find filename = " << filename;
         return;
     }
 
     // last_ack_seq 是服务端连续确认值
     if(last_ack_seq >= last_seq){
-        qDebug() << "unique_name = " << unique_name << " upload already complete, last_ack_seq=" << last_ack_seq;
+        qDebug() << "unique_name = " << filename << " upload already complete, last_ack_seq=" << last_ack_seq;
         msg_info->_state = TRANSFER_STATE::Upload_Finish;
-        emit signalUpdateUploadProgress(unique_name);
+        emit signalUpdateUploadProgress(filename);
         return;
     }
 
@@ -392,7 +416,7 @@ void FileUploadMsg::imgChatContinueUpload(REQUEST_ID req_id, int msg_length, QBy
     msg_info->total_size_  = total_size;
     msg_info->current_size_= last_ack_seq * MAX_FILE_LEN;
     msg_info->_state       = TRANSFER_STATE::Uploading;
-    qDebug() << "[Client] resume: unique_name=" << unique_name
+    qDebug() << "[Client] resume: filename=" << filename
              << " start from seq=" << msg_info->window_base_
              << " last_seq=" << last_seq;
     sendWindow(msg_info);
@@ -400,7 +424,7 @@ void FileUploadMsg::imgChatContinueUpload(REQUEST_ID req_id, int msg_length, QBy
 
 void FileUploadMsg::fileContinueDownload(REQUEST_ID req_id, int msg_length, QByteArray data)
 {
-    //qDebug() << "收到聊天的图片文件续传的回包";
+    qDebug() << "收到聊天的图片文件续传的回包";
     QJsonDocument doc = QJsonDocument::fromJson(data);
     if(doc.isNull()){
         qDebug() << "Failed to create QJsonDocument";
@@ -413,6 +437,14 @@ void FileUploadMsg::fileContinueDownload(REQUEST_ID req_id, int msg_length, QByt
     {
         qDebug() << "error code: " << obj["code"].toInt();
         qDebug() << "error message: " << obj["message"].toString();
+        QString download_file = obj["download_file"].toString();
+        // 检测是否是 头像信息
+        if(UserManager::GetInstance()->get_download_file(download_file)) {
+            UserManager::GetInstance()->remove_download_file(download_file);
+        } else {
+            UserManager::GetInstance()->del_trans_file(download_file);
+        }
+        // TODO：重新发送 / 或者重置MsgInfo，但不删除传输信息
         return;
     }
 
@@ -427,9 +459,10 @@ void FileUploadMsg::fileContinueDownload(REQUEST_ID req_id, int msg_length, QByt
     int download_file_type = obj["download_file_type"].toInt();
 
     // 查看文件是否存在
+    auto download_file_info = UserManager::GetInstance()->get_download_file(download_file);
     auto msg_info = UserManager::GetInstance()->get_trans_file(download_file);
-    if(msg_info == nullptr){
-        qDebug() << "Cant find unique_name = " << msg_info->unique_name_;
+    if(download_file_info == nullptr && msg_info == nullptr){
+        qDebug() << "Cant find unique_name = " << msg_info->unique_name_ << " in donwload_files and trans_files.";
         return;
     }
 
@@ -448,10 +481,13 @@ void FileUploadMsg::fileContinueDownload(REQUEST_ID req_id, int msg_length, QByt
     send_obj["total_size"] = total_size;
     send_obj["client_save_path"] = client_save_path;
     send_obj["uid"] = uid;
-    send_obj["toktn"] = UserManager::GetInstance()->GetToken();
+    send_obj["token"] = UserManager::GetInstance()->GetToken();
     send_obj["download_file_type"] = download_file_type;
     QJsonDocument send_doc(send_obj);
     QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
+    if(download_file == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+    qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__;
+    qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << download_file;
     emit signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
 }
 
@@ -645,12 +681,12 @@ void FileUploadMsg::slotContinueUploadFile(QString unique_name)
         return;
     }
     if ((msg_info->seq_) * MAX_FILE_LEN >= msg_info->total_size_) {
-        qDebug() << "file has sent finished";
+        qDebug() << "file has uploaded finished";
         return;
     }
     QJsonObject sendObj;
     sendObj["md5"] = msg_info->md5_;
-    sendObj["unique_name"] = msg_info->unique_name_;
+    sendObj["filename"] = msg_info->unique_name_;
     sendObj["uid"] = UserManager::GetInstance()->getUid();
     sendObj["token"] = UserManager::GetInstance()->GetToken();
 
@@ -668,11 +704,11 @@ void FileUploadMsg::slotContinueDownloadFile(QString unique_name)
         return;
     }
     if ((msg_info->seq_) * MAX_FILE_LEN >= msg_info->total_size_) {
-        qDebug() << "file has sent finished";
+        qDebug() << "file " << unique_name << " has downloaded finished";
         return;
     }
     QJsonObject sendObj;
-    sendObj["unique_name"] = msg_info->unique_name_;
+    sendObj["download_file"] = msg_info->unique_name_;
     sendObj["uid"] = UserManager::GetInstance()->getUid();
     sendObj["token"] = UserManager::GetInstance()->GetToken();
 
@@ -686,7 +722,8 @@ void FileUploadMsg::onThreadStarted()
 {
     socket_ = new QSslSocket(this);
     // 忽略自签证书校验（开发环境，TLS 用自签证书）
-    socket_->ignoreSslErrors();
+    // socket_->ignoreSslErrors();
+    socket_->setPeerVerifyMode(QSslSocket::VerifyNone);
     timer_  = new QTimer(this);
     qDebug() << "File Thread: " << QThread::currentThread();
     // 连接信号与槽函数
@@ -726,6 +763,8 @@ void FileUploadMsg::sendWindow(std::shared_ptr<MsgInfo> info)
         msg["data"] = QString(buffer.toBase64());
         msg["md5"] = info->md5_;
         msg["type"] = CHAT_FILE;
+        msg["uid"] = UserManager::GetInstance()->getUid();
+        msg["token"] = UserManager::GetInstance()->GetToken();
         QJsonDocument doc(msg);
         QByteArray sendData = doc.toJson();
         // 发送数据
@@ -748,8 +787,8 @@ void FileUploadMsg::scanWindow()
         for (int seq = info->window_base_; seq < end; seq++) {
             qDebug() << "["  << info->unique_name_ << "]" << " Reupdate seq = " << seq;
             if (info->acked_set_.contains(seq)) continue;
-            info->in_flight_.remove(seq);
             if (info->in_flight_.contains(seq)) continue;
+            info->in_flight_.remove(seq);
             if (!info->chunk_cache_.contains(seq)) continue;
             if (firstRetrans) {
                 qDebug() << "[Client] PACKET LOSS detected: file=" << info->unique_name_
@@ -769,6 +808,8 @@ void FileUploadMsg::scanWindow()
             msg["data"] = QString(buffer.toBase64());
             msg["md5"] = info->md5_;
             msg["type"] = CHAT_FILE;
+            msg["uid"] = UserManager::GetInstance()->getUid();
+            msg["token"] = UserManager::GetInstance()->GetToken();
             QJsonDocument doc(msg);
             emit signalSendData(ID_IMAGE_CHAT_MSG_REQ, doc.toJson());
             info->in_flight_.insert(seq);   // 标记为重传中，避免 sendWindow 重复发送

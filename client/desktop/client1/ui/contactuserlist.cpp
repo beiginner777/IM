@@ -1,10 +1,10 @@
 #include "contactuserlist.h"
-#include "widgets/grouptipitem.h"
+#include "ui/grouptipitem.h"
 #include "data/usermanager.h"
 #include "chatuserwidget.h"
 #include "data/loadlocaldata.h"
 #include "network/tcpmsg.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 ContactUserList::ContactUserList(QWidget *parent)
     : QListWidget(parent)

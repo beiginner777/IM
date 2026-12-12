@@ -2,7 +2,7 @@
 #define LOGINEDUSERWIDGET_H
 
 #include <QWidget>
-#include "widgets/listitembase.h"
+#include "ui/listitembase.h"
 #include "core/userdata.h"
 
 namespace Ui {

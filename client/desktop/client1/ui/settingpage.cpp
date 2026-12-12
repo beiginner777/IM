@@ -1,7 +1,7 @@
 #include "settingpage.h"
 #include "ui_settingpage.h"
 #include "data/usermanager.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 
 SettingPage::SettingPage(QWidget *parent) :
     QWidget(parent),
@@ -58,6 +58,10 @@ void SettingPage::slotUploadHeadIconIsSuccess(bool flag)
         // 通知ChatDialog去修改主页的信息
         emit updateHomeIcon(file_);
     }else{
+        // 发送窗口中的分片删除
+        UserManager::GetInstance()->del_trans_file(file_);
+        // TODO：重新发送 / 或者重置MsgInfo，但不删除传输信息
+        return;
         qDebug() << "头像上传失败.";
     }
 }
