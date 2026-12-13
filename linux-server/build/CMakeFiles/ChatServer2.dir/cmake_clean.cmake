@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../bin/ChatServer2"
-  "../bin/ChatServer2.pdb"
+  "/root/workspace/code/IM/linux-server/bin/ChatServer2"
+  "/root/workspace/code/IM/linux-server/bin/ChatServer2.pdb"
   "CMakeFiles/ChatServer2.dir/ChatServer2/BatchMessageWriter.cpp.o"
   "CMakeFiles/ChatServer2.dir/ChatServer2/BatchMessageWriter.cpp.o.d"
   "CMakeFiles/ChatServer2.dir/ChatServer2/CServer.cpp.o"

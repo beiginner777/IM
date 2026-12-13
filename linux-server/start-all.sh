@@ -23,7 +23,7 @@ sleep 1
 
 echo "启动 ChatServer1 / ChatServer2..."
 IM_CONFIG=ChatServer1/config.local.ini nohup ./bin/ChatServer1 > logs/ChatServer1.log 2>&1 &
-IM_CONFIG=ChatServer2/config.local.ini nohup ./bin/ChatServer2 > logs/ChatServer2.log 2>&1 &
+# IM_CONFIG=ChatServer2/config.local.ini nohup ./bin/ChatServer2 > logs/ChatServer2.log 2>&1 &
 sleep 1
 
 echo "启动 ResourceServer..."

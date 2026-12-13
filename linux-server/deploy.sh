@@ -42,7 +42,7 @@ echo "=== [3/6] 生成 TLS 证书 ==="
 if [ -f docker/certs/server.crt ]; then
     echo "证书已存在，跳过"
 else
-    (cd docker && bash gen_certs.sh "${1:-}")
+    (bash gen_certs.sh "${1:-}")
 fi
 
 # 4. 启动基础设施（MySQL 主从 + Redis 哨兵 + Nginx + 监控）

@@ -186,12 +186,11 @@ void LogicWorker::uploadFile(std::shared_ptr<CSession> session, short msgId, std
 	{
 		session->setUserId(uid);
 		// 第一个包：JWT 验签
-	int verifiedUid = 0;
-	if (!JWT::verify(token, verifiedUid) || verifiedUid != uid)
-	{
-		std::cout << "[ResourceServer] JWT verify failed: uid=" << uid << std::endl;
-		return;
-	}
+		int verifiedUid = 0;
+		if (!JWT::verify(token, verifiedUid) || verifiedUid != uid) {
+			std::cout << "[ResourceServer] JWT verify failed: uid=" << uid << std::endl;
+			return;
+		}
 		//构造数据存储
 		auto file_info = std::make_shared<FileInfo>();
 		file_info->uid_ = uid;
@@ -285,17 +284,16 @@ void LogicWorker::downloadFile(std::shared_ptr<CSession> session, short msgId, s
 	std::string client_save_path = root["client_save_path"].asString();	
 	int download_file_type = root["download_file_type"].asInt();
 	session->setUserId(uid);
+	rtvalue["download_file"] = download_file;
 	auto cfg = ConfigManager::getInstance();
 	if (seq == 1)
 	{
 		// 第一个包：JWT 验签
-	int verifiedUid = 0;
-	if (!JWT::verify(token, verifiedUid) || verifiedUid != uid)
-	{
-		std::cout << "[ResourceServer] JWT verify failed: uid=" << uid << std::endl;
-		return;
-	}
-		
+		int verifiedUid = 0;
+		if (!JWT::verify(token, verifiedUid) || verifiedUid != uid) {
+			std::cout << "[ResourceServer] JWT verify failed: uid=" << uid << std::endl;
+			return;
+		}
 	}
 	else
 	{
@@ -331,7 +329,7 @@ void LogicWorker::imgChatContinueUpload(std::shared_ptr<CSession> session, short
 	}
 	int uid = root["uid"].asInt();
 	std::string token = root["token"].asString();
-	std::string unique_name = root["unique_name"].asString();
+	std::string unique_name = root["filename"].asString();
 	std::string md5 = root["md5"].asString();
 	std::cout << "uid = " << uid << " request to continue upload chat image.";
 	session->setUserId(uid);
@@ -347,7 +345,7 @@ void LogicWorker::imgChatContinueUpload(std::shared_ptr<CSession> session, short
 	rtvalue["trans_size"] = file_info->last_acked_seq_ * MAX_FILE_LEN;
 	rtvalue["total_size"] = file_info->totolSize_;
 	rtvalue["md5"] = md5;
-	rtvalue["unique_name"] = file_info->name_;
+	rtvalue["filename"] = unique_name;;
 }
 void LogicWorker::fileContinueDownload(std::shared_ptr<CSession> session, short msgId, std::string msgData)
 {
@@ -367,10 +365,11 @@ void LogicWorker::fileContinueDownload(std::shared_ptr<CSession> session, short 
 	}
 	int uid = root["uid"].asInt();
 	std::string token = root["token"].asString();
-	std::string unique_name = root["unique_name"].asString();
+	std::string download_file = root["download_file"].asString();
+	rtvalue["download_file"] = download_file;
 	std::cout << "uid = " << uid << " request to continue download chat image.";
 	session->setUserId(uid);
-	std::shared_ptr<DownloadFileInfo> file_info = LogicSystem::getInstance()->GetDownloadFileInfo(unique_name);
+	std::shared_ptr<DownloadFileInfo> file_info = LogicSystem::getInstance()->GetDownloadFileInfo(download_file);
 	if (file_info == nullptr) {
 		rtvalue["code"] = 4;
 		rtvalue["message"] = "file info not found";

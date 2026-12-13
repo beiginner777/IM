@@ -39,7 +39,7 @@ int main()
 		boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
 		std::shared_ptr<CServer> s = std::make_shared<CServer>(ioc, port);
 		// 设置 Snowflake 降级的 server_id（不同服务器用不同编号）
-		RedisManager::getInstance()->setServerId(2);
+		RedisManager::getInstance()->setServerId(1);
 		// 构建布隆过滤器（从 MySQL 加载用户列表，用户搜索加速）
 		MysqlManager::getInstance()->initBloomFilter();
 		// 启动异步批量写入线程
@@ -47,7 +47,7 @@ int main()
 		// 启动动态配置中心（Redis Hash 配置 + 定期拉取）
 		DynamicConfig::getInstance()->startPolling();
 		// 暴露监控指标（Prometheus /metrics 端点）
-		auto metrics = std::make_shared<MetricsServer>(ioc, 9101);
+		auto metrics = std::make_shared<MetricsServer>(ioc, 9100);
 		metrics->start();
 		signals.async_wait([&ioc, &server, &s](auto, auto) {
 			std::cout << "io_context is stop." << std::endl;
