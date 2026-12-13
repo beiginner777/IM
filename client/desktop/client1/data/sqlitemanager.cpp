@@ -1,7 +1,7 @@
 #include "sqlitemanager.h"
 #include "core/userdata.h"
 #include "usermanager.h"
-#include "dialogs/chatuserwidget.h"
+#include "ui/chatuserwidget.h"
 #include "core/userdata.h"
 #include "fileuploadmsg.h"
 
@@ -892,11 +892,34 @@ void SqliteManager::loadChatMessage(int thread_id)
 //                download_file->total_size_ = msg_info->total_size_;
 //                UserManager::GetInstance()->add_download_file(content, download_file);
                 UserManager::GetInstance()->add_trans_file(content, msg_info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
+
             }
             QUuid uuid = QUuid::createUuid();
             QString unique_id = uuid.toString();
             data = std::make_shared<ImageDataBase>(msg_info,message_id,unique_id,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                    CHAT_MSG_TYPE::PIC_MSG,sender_id,recv_id,status,createdTime);
+//            if(msg_info->_state == TRANSFER_STATE::Downloading){
+//                emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(data->GetContent());
+//            }
+            // 那么就去向资源服务器请求文件下载
+            QString local_path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/avatars/" + content;
+            QJsonObject send_obj;
+            send_obj["download_file"] = content;
+            send_obj["seq"] = 1;
+            send_obj["last_seq"] = 0;
+            send_obj["trans_size"] = 0;
+            send_obj["total_size"] = 0;
+            send_obj["uid"] = UserManager::GetInstance()->getUid();
+            send_obj["token"] = UserManager::GetInstance()->GetToken();
+            send_obj["client_save_path"] = local_path;
+            send_obj["download_file_type"] = Download_File_Type::CHAT_IMAGE;
+            QJsonDocument send_doc(send_obj);
+            QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
+            if(content == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+            qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << content;
+            emit FileUploadMsg::GetInstance()->signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
+
 
         }else if(message_type == int(CHAT_MSG_TYPE::FILE_MSG)){
             std::shared_ptr<MsgInfo> msg_info;
@@ -914,11 +937,35 @@ void SqliteManager::loadChatMessage(int thread_id)
 //                download_file->total_size_ = msg_info->total_size_;
 //                UserManager::GetInstance()->add_download_file(content, download_file);
                 UserManager::GetInstance()->add_trans_file(content, msg_info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
+
             }
             QUuid uuid = QUuid::createUuid();
             QString unique_id = uuid.toString();
             data = std::make_shared<ImageDataBase>(msg_info,message_id,unique_id,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                    CHAT_MSG_TYPE::FILE_MSG,sender_id,recv_id,status,createdTime);
+//            if(msg_info->_state == TRANSFER_STATE::Downloading){
+//                emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(data->GetContent());
+//            }
+
+            // 那么就去向资源服务器请求文件下载
+            QString local_path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/avatars/" + content;
+            QJsonObject send_obj;
+            send_obj["download_file"] = content;
+            send_obj["seq"] = 1;
+            send_obj["last_seq"] = 0;
+            send_obj["trans_size"] = 0;
+            send_obj["total_size"] = 0;
+            send_obj["uid"] = UserManager::GetInstance()->getUid();
+            send_obj["token"] = UserManager::GetInstance()->GetToken();
+            send_obj["client_save_path"] = local_path;
+            send_obj["download_file_type"] = Download_File_Type::CHAT_IMAGE;
+            QJsonDocument send_doc(send_obj);
+            QByteArray send_data = send_doc.toJson(QJsonDocument::Compact);
+            if(content == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+            qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << content;
+            emit FileUploadMsg::GetInstance()->signalSendData(ID_DOWN_LOAD_FILE_REQ,send_data);
+
         }else{
 
         }

@@ -213,8 +213,8 @@ enum REQUEST_ID
     ID_LOAD_MORE_FRIEND_RSP,  // 加载好友列的回包
     ID_UPLOAD_HEAD_ICON_REQ, // 上传头像请求
     ID_UPLOAD_HEAD_ICON_RSP, // 上传头像回包
-    ID_UPLOAD_FILE_REQ, // 上传文件请求
-    ID_UPLOAD_FILE_RSP, // 上传文件回包
+    ID_UPLOAD_FILE_REQ, // 上传文件请求 // -------- no use
+    ID_UPLOAD_FILE_RSP, // 上传文件回包 // -------- no use
     ID_SYNC_FILE_REQ, // 同步文件请求（续传）
     ID_SYNC_FILE_RSP, // 同步文件回包（续传）
     ID_GET_NOTIFY_MESSAGE_REQ, // 获取通知消息的请求
@@ -231,8 +231,8 @@ enum REQUEST_ID
     ID_NOTIFY_CHAT_IMAGE_MSG, // 收到聊天图片消息
     ID_LOAD_CHAT_MSG_REQ, // 加载聊天消息的请求
     ID_LOAD_CHAT_MSG_RSP, // 加载聊天消息的回包
-    ID_FILE_CONTINUE_DOWNLOAD_REQ, // 文件续传下载请求
-    ID_FILE_CONTINUE_DOWNLOAD_RSP, // 文件续传下载回包
+    ID_FILE_CONTINUE_DOWNLOAD_REQ, // 继续下载文件请求
+    ID_FILE_CONTINUE_DOWNLOAD_RSP, // 继续下载文件回包
     ID_RESUME_UPLOAD_REQ, // 断点续传查询进度
     ID_RESUME_UPLOAD_RSP, // 断点续传返回进度
     ID_REGISTER_REQ, // 服务注册请求（StatusServer）
@@ -354,7 +354,7 @@ struct MsgInfo
     QString text_or_url_;// 表示文件和图像的本地路径
     QPixmap priview_pix_;// 文件和图片的缩略图
     QString unique_name_; // 文件唯一名字
-    qint64 total_size_; // 文件总大小
+    qint64 total_size_ = INT_MAX; // 文件总大小
     qint64 current_size_; // 传输大小
     qint64 seq_;          // 传输序号
     QString md5_;         // 文件md5

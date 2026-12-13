@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arrc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#00ACC1"/>
+    </marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1565C0"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">文件分片上传 + 断点续传</text>
+  </g>
+
+  <g id="actor-cli" data-pptx-bounds="110 150 180 48">
+    <rect x="110" y="150" width="180" height="48" fill="#F4F6F8"/>
+    <text x="200" y="180" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">客户端</text>
+  </g>
+  <g id="actor-chat" data-pptx-bounds="410 150 180 48">
+    <rect x="410" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="500" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ChatServer</text>
+  </g>
+  <g id="actor-res" data-pptx-bounds="710 150 180 48">
+    <rect x="710" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="800" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ResourceServer</text>
+  </g>
+  <g id="actor-disk" data-pptx-bounds="1010 150 180 48">
+    <rect x="1010" y="150" width="180" height="48" fill="#00ACC1"/>
+    <text x="1100" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">磁盘</text>
+  </g>
+
+  <line x1="200" y1="198" x2="200" y2="500" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="500" y1="198" x2="500" y2="500" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="800" y1="198" x2="800" y2="500" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="1100" y1="198" x2="1100" y2="500" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <g id="step1" data-pptx-bounds="200 232 300 36">
+    <text x="350" y="248" font-size="18" fill="#1565C0" text-anchor="middle">① 请求上传</text>
+    <line x1="200" y1="258" x2="500" y2="258" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step2" data-pptx-bounds="500 274 300 36">
+    <text x="650" y="290" font-size="18" fill="#1565C0" text-anchor="middle">② 一致性哈希路由 + 分片</text>
+    <line x1="500" y1="300" x2="800" y2="300" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step3" data-pptx-bounds="800 316 300 36">
+    <text x="950" y="332" font-size="18" fill="#1565C0" text-anchor="middle">③ FileWorker 写盘（分片）</text>
+    <line x1="800" y1="342" x2="1100" y2="342" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step4" data-pptx-bounds="800 358 300 36">
+    <text x="950" y="374" font-size="18" fill="#607D8B" text-anchor="middle">④ 更新进度</text>
+    <line x1="800" y1="384" x2="1100" y2="384" stroke="#607D8B" stroke-width="2" stroke-dasharray="6,4"/>
+  </g>
+
+  <g id="redis" data-pptx-bounds="720 430 160 56">
+    <rect x="720" y="430" width="160" height="56" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="800" y="463" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">Redis FileInfo</text>
+  </g>
+  <line x1="800" y1="384" x2="800" y2="428" stroke="#00ACC1" stroke-width="2" marker-end="url(#arrc)"/>
+
+  <g id="note" data-pptx-bounds="64 520 1152 96">
+    <text x="64" y="546" font-size="20" fill="#607D8B">分片格式：filename + seq + data；每个分片独立校验与写入</text>
+    <text x="64" y="578" font-size="20" fill="#607D8B">断点续传：客户端查询 Redis 进度，从下一个未完成分片继续传输</text>
+    <text x="64" y="610" font-size="20" fill="#607D8B">下载侧：校验 realpath 防目录穿越，按分片返回</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">07</text>
+  </g>
+</svg>

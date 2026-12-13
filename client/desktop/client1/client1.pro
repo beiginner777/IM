@@ -18,125 +18,125 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    dialogs/adduseritem.cpp \
-    dialogs/applyfriend.cpp \
-    dialogs/applyfrienditem.cpp \
-    dialogs/applyfriendpage.cpp \
-    dialogs/authfriendapply.cpp \
-    data/chatdatalist.cpp \
-    dialogs/chatdialog.cpp \
-    dialogs/chatinterface.cpp \
+    ui/adduseritem.cpp \
+    ui/applyfriend.cpp \
+    ui/applyfrienditem.cpp \
+    ui/applyfriendpage.cpp \
+    ui/authfriendapply.cpp \
+    ui/chatdatalist.cpp \
+    ui/chatdialog.cpp \
+    ui/chatinterface.cpp \
     data/chatthreaddata.cpp \
-    dialogs/chatuserlist.cpp \
-    dialogs/chatuserwidget.cpp \
-    widgets/chatitembase.cpp \
-    widgets/clickbutton.cpp \
-    widgets/clicklabel.cpp \
-    widgets/clickoncelabel.cpp \
-    dialogs/contactuserlist.cpp \
-    dialogs/contactuserwidget.cpp \
-    widgets/customizeedit.cpp \
-    data/fileuploadmsg.cpp \
-    dialogs/findfaildialog.cpp \
-    dialogs/findsuccessdialog.cpp \
-    dialogs/friendinfointerface.cpp \
-    dialogs/friendlabel.cpp \
+    ui/chatuserlist.cpp \
+    ui/chatuserwidget.cpp \
+    ui/chatitembase.cpp \
+    ui/clickbutton.cpp \
+    ui/clicklabel.cpp \
+    ui/clickoncelabel.cpp \
+    ui/contactuserlist.cpp \
+    ui/contactuserwidget.cpp \
+    ui/customizeedit.cpp \
+    network/fileuploadmsg.cpp \
+    ui/findfaildialog.cpp \
+    ui/findsuccessdialog.cpp \
+    ui/friendinfointerface.cpp \
+    ui/friendlabel.cpp \
     core/global.cpp \
-    widgets/grouptipitem.cpp \
+    ui/grouptipitem.cpp \
     network/httpmanager.cpp \
-    dialogs/imageviewerdialog.cpp \
-    widgets/listitembase.cpp \
-    dialogs/loadingdialog.cpp \
+    ui/imageviewerdialog.cpp \
+    ui/listitembase.cpp \
+    ui/loadingdialog.cpp \
     data/loadlocaldata.cpp \
-    dialogs/logindialog.cpp \
-    dialogs/logineduserlist.cpp \
-    dialogs/logineduserwidget.cpp \
+    ui/logindialog.cpp \
+    ui/logineduserlist.cpp \
+    ui/logineduserwidget.cpp \
     core/main.cpp \
     core/mainwindow.cpp \
-    widgets/messagetextedit.cpp \
-    dialogs/offlinedialog.cpp \
-    dialogs/registerdialog.cpp \
-    dialogs/searchlist.cpp \
-    dialogs/settingpage.cpp \
+    ui/messagetextedit.cpp \
+    ui/offlinedialog.cpp \
+    ui/registerdialog.cpp \
+    ui/searchlist.cpp \
+    ui/settingpage.cpp \
     data/sqlitemanager.cpp \
-    widgets/statewidget.cpp \
+    ui/statewidget.cpp \
     network/tcpmsg.cpp \
     network/tcpthread.cpp \
-    widgets/timerbtn.cpp \
+    ui/timerbtn.cpp \
     core/userdata.cpp \
     data/usermanager.cpp
 
 HEADERS += \
-    dialogs/adduseritem.h \
-    dialogs/applyfriend.h \
-    dialogs/applyfrienditem.h \
-    dialogs/applyfriendpage.h \
-    dialogs/authfriendapply.h \
-    data/chatdatalist.h \
-    dialogs/chatdialog.h \
-    dialogs/chatinterface.h \
+    ui/adduseritem.h \
+    ui/applyfriend.h \
+    ui/applyfrienditem.h \
+    ui/applyfriendpage.h \
+    ui/authfriendapply.h \
+    ui/chatdatalist.h \
+    ui/chatdialog.h \
+    ui/chatinterface.h \
     data/chatthreaddata.h \
-    dialogs/chatuserlist.h \
-    dialogs/chatuserwidget.h \
-    widgets/chatitembase.h \
-    widgets/clickbutton.h \
-    widgets/clicklabel.h \
-    widgets/clickoncelabel.h \
-    dialogs/contactuserlist.h \
-    dialogs/contactuserwidget.h \
-    widgets/customizeedit.h \
-    data/fileuploadmsg.h \
-    dialogs/findfaildialog.h \
-    dialogs/findsuccessdialog.h \
-    dialogs/friendinfointerface.h \
-    dialogs/friendlabel.h \
+    ui/chatuserlist.h \
+    ui/chatuserwidget.h \
+    ui/chatitembase.h \
+    ui/clickbutton.h \
+    ui/clicklabel.h \
+    ui/clickoncelabel.h \
+    ui/contactuserlist.h \
+    ui/contactuserwidget.h \
+    ui/customizeedit.h \
+    network/fileuploadmsg.h \
+    ui/findfaildialog.h \
+    ui/findsuccessdialog.h \
+    ui/friendinfointerface.h \
+    ui/friendlabel.h \
     core/global.h \
-    widgets/grouptipitem.h \
+    ui/grouptipitem.h \
     network/httpmanager.h \
-    dialogs/imageviewerdialog.h \
-    widgets/listitembase.h \
-    dialogs/loadingdialog.h \
+    ui/imageviewerdialog.h \
+    ui/listitembase.h \
+    ui/loadingdialog.h \
     data/loadlocaldata.h \
-    dialogs/logindialog.h \
-    dialogs/logineduserlist.h \
-    dialogs/logineduserwidget.h \
+    ui/logindialog.h \
+    ui/logineduserlist.h \
+    ui/logineduserwidget.h \
     core/mainwindow.h \
-    widgets/messagetextedit.h \
-    dialogs/offlinedialog.h \
-    dialogs/registerdialog.h \
-    dialogs/searchlist.h \
-    dialogs/settingpage.h \
+    ui/messagetextedit.h \
+    ui/offlinedialog.h \
+    ui/registerdialog.h \
+    ui/searchlist.h \
+    ui/settingpage.h \
     core/singleton.h \
     data/sqlitemanager.h \
-    widgets/statewidget.h \
+    ui/statewidget.h \
     network/tcpmsg.h \
     network/tcpthread.h \
-    widgets/timerbtn.h \
+    ui/timerbtn.h \
     core/userdata.h \
     data/usermanager.h
 
 FORMS += \
-    dialogs/adduseritem.ui \
-    dialogs/applyfriend.ui \
-    dialogs/applyfrienditem.ui \
-    dialogs/applyfriendpage.ui \
-    dialogs/authfriendapply.ui \
-    dialogs/chatdialog.ui \
-    dialogs/chatinterface.ui \
-    dialogs/chatuserwidget.ui \
-    dialogs/contactuserwidget.ui \
-    dialogs/findfaildialog.ui \
-    dialogs/findsuccessdialog.ui \
-    dialogs/friendinfointerface.ui \
-    dialogs/friendlabel.ui \
-    widgets/grouptipitem.ui \
-    dialogs/loadingdialog.ui \
-    dialogs/logindialog.ui \
-    dialogs/logineduserwidget.ui \
+    ui/adduseritem.ui \
+    ui/applyfriend.ui \
+    ui/applyfrienditem.ui \
+    ui/applyfriendpage.ui \
+    ui/authfriendapply.ui \
+    ui/chatdialog.ui \
+    ui/chatinterface.ui \
+    ui/chatuserwidget.ui \
+    ui/contactuserwidget.ui \
+    ui/findfaildialog.ui \
+    ui/findsuccessdialog.ui \
+    ui/friendinfointerface.ui \
+    ui/friendlabel.ui \
+    ui/grouptipitem.ui \
+    ui/loadingdialog.ui \
+    ui/logindialog.ui \
+    ui/logineduserwidget.ui \
     core/mainwindow.ui \
-    dialogs/offlinedialog.ui \
-    dialogs/registerdialog.ui \
-    dialogs/settingpage.ui
+    ui/offlinedialog.ui \
+    ui/registerdialog.ui \
+    ui/settingpage.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

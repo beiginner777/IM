@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1565C0"/>
+    </marker>
+    <marker id="arrc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#00ACC1"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">总体架构</text>
+  </g>
+
+  <g id="layer-client" data-pptx-bounds="64 128 1152 48">
+    <rect x="64" y="128" width="1152" height="48" fill="#F4F6F8"/>
+    <text x="640" y="158" font-size="22" fill="#263238" text-anchor="middle">客户端 — 桌面 Qt / Web React</text>
+  </g>
+
+  <g id="layer-nginx" data-pptx-bounds="448 208 384 48">
+    <rect x="448" y="208" width="384" height="48" fill="#1565C0"/>
+    <text x="640" y="238" font-size="22" fill="#FFFFFF" text-anchor="middle">Nginx 统一入口 :8100</text>
+  </g>
+
+  <line x1="640" y1="176" x2="640" y2="206" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="640" y1="256" x2="640" y2="272" stroke="#1565C0" stroke-width="2"/>
+  <line x1="164" y1="272" x2="1116" y2="272" stroke="#1565C0" stroke-width="2"/>
+
+  <g id="svc-auth" data-pptx-bounds="64 296 200 76">
+    <rect x="64" y="296" width="200" height="76" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+    <text x="164" y="330" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">AuthServer</text>
+    <text x="164" y="358" font-size="18" fill="#607D8B" text-anchor="middle">:8080 · HTTP</text>
+  </g>
+  <g id="svc-status" data-pptx-bounds="302 296 200 76">
+    <rect x="302" y="296" width="200" height="76" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+    <text x="402" y="330" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">StatusServer</text>
+    <text x="402" y="358" font-size="18" fill="#607D8B" text-anchor="middle">:50052 · 发现中心</text>
+  </g>
+  <g id="svc-chat1" data-pptx-bounds="540 296 200 76">
+    <rect x="540" y="296" width="200" height="76" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+    <text x="640" y="330" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">ChatServer1</text>
+    <text x="640" y="358" font-size="18" fill="#607D8B" text-anchor="middle">:8090 · TCP</text>
+  </g>
+  <g id="svc-chat2" data-pptx-bounds="778 296 200 76">
+    <rect x="778" y="296" width="200" height="76" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+    <text x="878" y="330" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">ChatServer2</text>
+    <text x="878" y="358" font-size="18" fill="#607D8B" text-anchor="middle">:8091 · TCP</text>
+  </g>
+  <g id="svc-res" data-pptx-bounds="1016 296 200 76">
+    <rect x="1016" y="296" width="200" height="76" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+    <text x="1116" y="330" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">ResourceServer</text>
+    <text x="1116" y="358" font-size="18" fill="#607D8B" text-anchor="middle">:9090 · TCP</text>
+  </g>
+
+  <line x1="164" y1="272" x2="164" y2="294" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="402" y1="272" x2="402" y2="294" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="640" y1="272" x2="640" y2="294" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="878" y1="272" x2="878" y2="294" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1116" y1="272" x2="1116" y2="294" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+
+  <line x1="164" y1="372" x2="164" y2="390" stroke="#1565C0" stroke-width="2"/>
+  <line x1="402" y1="372" x2="402" y2="390" stroke="#1565C0" stroke-width="2"/>
+  <line x1="640" y1="372" x2="640" y2="390" stroke="#1565C0" stroke-width="2"/>
+  <line x1="878" y1="372" x2="878" y2="390" stroke="#1565C0" stroke-width="2"/>
+  <line x1="1116" y1="372" x2="1116" y2="390" stroke="#1565C0" stroke-width="2"/>
+  <line x1="164" y1="390" x2="1116" y2="390" stroke="#1565C0" stroke-width="2"/>
+
+  <g id="store-redis" data-pptx-bounds="64 436 560 76">
+    <rect x="64" y="436" width="560" height="76" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="344" y="470" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">Redis Sentinel</text>
+    <text x="344" y="498" font-size="18" fill="#607D8B" text-anchor="middle">:6380-6382 · 主从 + 哨兵</text>
+  </g>
+  <g id="store-mysql" data-pptx-bounds="656 436 560 76">
+    <rect x="656" y="436" width="560" height="76" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="936" y="470" font-size="22" font-weight="bold" fill="#263238" text-anchor="middle">MySQL 主从</text>
+    <text x="936" y="498" font-size="18" fill="#607D8B" text-anchor="middle">:3307 / :3308 · 读写分离</text>
+  </g>
+
+  <line x1="344" y1="390" x2="344" y2="434" stroke="#00ACC1" stroke-width="2" marker-end="url(#arrc)"/>
+  <line x1="936" y1="390" x2="936" y2="434" stroke="#00ACC1" stroke-width="2" marker-end="url(#arrc)"/>
+
+  <g id="note" data-pptx-bounds="64 540 1152 56">
+    <text x="64" y="576" font-size="20" fill="#607D8B">StatusServer 作为服务发现中心：ChatServer/ResourceServer 启动时注册，登录时按负载分配</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">02</text>
+  </g>
+</svg>

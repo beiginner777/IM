@@ -234,17 +234,8 @@ void LogicSystem::registerPostHandler()
 		}
 		int returnCode = MysqlManager::getInstance()->userLogin(name, password, userInfo);
 		
-		// 查询状态服务器Status找到合适的连接
-		StatusGrpcClient client;
-		auto reply = client.GetChatServer(userInfo->uid_);
-		if (reply.error()) {
-			std::cout << " grpc failed to connect StatusServer: get ChatServer failed, error is " << reply.error() << std::endl;
-			value["code"] = ERROR_RPC_CON_STATUSSERVER;
-			value["message"] = "Can not find suitable ChatServer.";
-			beast::ostream(response.body()) << value.toStyledString();
-			return;
-		}
-		else if (returnCode == ERROR_USER_NOT_EXIST)
+		// 先校验登录结果（用户名不存在 / 密码错误 / 服务异常），再查 StatusServer 分配 ChatServer
+		if (returnCode == ERROR_USER_NOT_EXIST)
 		{
 			value["code"] = ERROR_USER_NOT_EXIST;
 			value["message"] = "User don't exist.";
@@ -257,9 +248,30 @@ void LogicSystem::registerPostHandler()
 			beast::ostream(response.body()) << value.toStyledString();
 			return;
 		}
+		else if (returnCode == ERROR_LOGIN)
+		{
+			// 其他非用户侧错误（如 MySQL 连接池拿不到连接）
+			value["code"] = ERROR_LOGIN;
+			value["message"] = "服务繁忙，请稍后重试";
+			beast::ostream(response.body()) << value.toStyledString();
+			return;
+		}
+
+		// 查询状态服务器Status找到合适的连接
+		StatusGrpcClient client;
+		auto reply = client.GetChatServer(userInfo->uid_);
+		if (reply.error()) {
+			std::cout << " grpc failed to connect StatusServer: get ChatServer failed, error is " << reply.error() << std::endl;
+			value["code"] = ERROR_RPC_CON_STATUSSERVER;
+			value["message"] = "Can not find suitable ChatServer.";
+			beast::ostream(response.body()) << value.toStyledString();
+			return;
+		}
 		value["code"] = SUCCESS;
 		value["message"] = "Succeed to find suitable ChatServer";
 		value["uid"] = userInfo->uid_;
+		// 先吊销旧 token，再生成新 token（isRevoked 判断 iat < revokedAt，先 generate 后 revoke 会把新 token 误判为已吊销）
+		JWT::revoke(userInfo->uid_, JWT::CLIENT_DESKTOP);
 		value["token"] = JWT::generateToken(userInfo->uid_, name, JWT::CLIENT_DESKTOP);
 		// ChatServer
 		value["host"] = reply.host();
@@ -272,22 +284,22 @@ void LogicSystem::registerPostHandler()
 		// 异地登录检测 + 踢旧设备
 		{
 			// 1. 获取客户端 IP（Nginx 代理，从 X-Forwarded-For 取）
-			std::string clientIp;
-			auto xff = request.find("X-Forwarded-For");
-			if (xff != request.end()) {
-				std::string xffStr(xff->value());
-				auto comma = xffStr.find(',');
-				clientIp = (comma != std::string::npos) ? xffStr.substr(0, comma) : xffStr;
-			}
-			// clientIp 为空说明 Nginx 未正确设置 X-Forwarded-For，拒绝登录
-			if (clientIp.empty()) {
-				value["code"] = ERROR_LOGIN;
-				value["message"] = "无法获取客户端IP";
-				beast::ostream(response.body()) << value.toStyledString();
-				return;
-			}
+			//std::string clientIp;
+			//auto xff = request.find("X-Forwarded-For");
+			//if (xff != request.end()) {
+			//	std::string xffStr(xff->value());
+			//	auto comma = xffStr.find(',');
+			//	clientIp = (comma != std::string::npos) ? xffStr.substr(0, comma) : xffStr;
+			//}
+			//// clientIp 为空说明 Nginx 未正确设置 X-Forwarded-For，拒绝登录
+			//if (clientIp.empty()) {
+			//	value["code"] = ERROR_LOGIN;
+			//	value["message"] = "无法获取客户端IP";
+			//	beast::ostream(response.body()) << value.toStyledString();
+			//	return;
+			//}
 			// 2. IP 变化检测
-			if (!clientIp.empty()) {
+			/*if (!clientIp.empty()) {
 				std::string lastIp = MysqlManager::getInstance()->getLastLoginIp(userInfo->uid_);
 				if (!lastIp.empty()) {
 					auto dot1 = lastIp.rfind('.');
@@ -301,20 +313,19 @@ void LogicSystem::registerPostHandler()
 					}
 				}
 				MysqlManager::getInstance()->updateLastLoginIp(userInfo->uid_, clientIp);
-			}
+			}*/
 			// 3. 踢旧 TCP session
 			std::string user_ip_key = USERIPPREFIX + std::to_string(userInfo->uid_);
 			std::string oldServer = RedisManager::getInstance()->Get(user_ip_key);
 			if (!oldServer.empty() && oldServer != reply.name()) {
 				KickUserClient::getInstance()->NotifyKickUser(oldServer, userInfo->uid_);
 			}
-			JWT::revoke(userInfo->uid_, JWT::CLIENT_DESKTOP);
 			// 4. 记录新 session
 			RedisManager::getInstance()->Set(user_ip_key, reply.name());
 		}
 
 		beast::ostream(response.body()) << value.toStyledString();
-		//std::cout << "return message1 = " << boost::beast::buffers_to_string(response.body().data()) << std::endl;
+		std::cout << "return message1 = " << boost::beast::buffers_to_string(response.body().data()) << std::endl;
 	};
 	// Web秒杀前端 登录的函数（与桌面端 /loginAddr 区分）
 	// 响应协议与前端约定：成功 {error_code:0, username, host, port}；失败 {error_code, error_msg}
@@ -368,6 +379,8 @@ void LogicSystem::registerPostHandler()
 		// Nginx 统一入口地址（不再调 StatusServer 分配 SeckillServer，由 Nginx 做负载均衡）
 		value["username"] = name;
 		// JWT token（HMAC-SHA256 自包含，不需要存 Redis）
+		// 先吊销旧 token，再生成新 token（isRevoked 判断 iat < revokedAt，先 generate 后 revoke 会把新 token 误判为已吊销）
+		JWT::revoke(userInfo->uid_, JWT::CLIENT_WEB);
 		std::string token = JWT::generateToken(userInfo->uid_, name, JWT::CLIENT_WEB);
 		value["token"] = token;
 
@@ -404,8 +417,7 @@ void LogicSystem::registerPostHandler()
 				}
 				MysqlManager::getInstance()->updateLastLoginIp(userInfo->uid_, clientIp);
 			}
-			// 3. 吊销旧 JWT（Web 端无 TCP session，靠黑名单让旧 token 失效）
-			JWT::revoke(userInfo->uid_, JWT::CLIENT_WEB);
+			// 3. 旧 JWT 吊销已提前到 generateToken 之前执行（Web 端无 TCP session，靠黑名单让旧 token 失效）
 		}
 
 		// 用户余额（前端充值页面显示）

@@ -18,11 +18,14 @@ public:
     QMap<int, std::shared_ptr<ChatDataBase>> GetMsgMap();
     int  GetThreadId();
     QMap<int, std::shared_ptr<ChatDataBase>>&  GetMsgMapRef();
-    void AppendMsg(int msg_id, std::shared_ptr<ChatDataBase> base_msg);
+    void AppendMsg(int msg_id, std::shared_ptr<ChatDataBase> base_msg); // no use
     QMap<QString,std::shared_ptr<ChatDataBase>> GetUnrspMsg() { return unrsp_msg_map_; }
     void AppenUnrspMsg(QString uuid,std::shared_ptr<ChatDataBase> base_msg);
     // 将消息从未回复的状态更新
     void UpdateMsgStatus(std::shared_ptr<ChatDataBase> base_msg);
+    // 通过下载文件获取ChatDataBase并删除缓存
+    std::shared_ptr<ChatDataBase> getBaseByDownloadfileThenRemove(QString download_file);
+
 
 private:
     //如果是私聊，则为对方的id；如果是群聊，则为0
@@ -39,6 +42,8 @@ private:
     QMap<int,std::shared_ptr<ChatDataBase>> msg_map_;
     // 缓存服务器还未完成发送的消息(unique_id:value)
     QMap<QString,std::shared_ptr<ChatDataBase>> unrsp_msg_map_;
+    // 缓存下载文件和ChatDataBase的映射关系
+    QMap<QString, std::shared_ptr<ChatDataBase>> download_files_base_;
 };
 
 #endif // CHATTHREADDATA_H

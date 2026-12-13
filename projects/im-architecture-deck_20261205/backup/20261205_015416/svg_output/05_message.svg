@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1565C0"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">消息收发 + ACK 时序</text>
+  </g>
+
+  <g id="actor-a" data-pptx-bounds="110 150 180 48">
+    <rect x="110" y="150" width="180" height="48" fill="#F4F6F8"/>
+    <text x="200" y="180" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">客户端 A</text>
+  </g>
+  <g id="actor-cs1" data-pptx-bounds="410 150 180 48">
+    <rect x="410" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="500" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ChatServer1</text>
+  </g>
+  <g id="actor-cs2" data-pptx-bounds="710 150 180 48">
+    <rect x="710" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="800" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ChatServer2</text>
+  </g>
+  <g id="actor-b" data-pptx-bounds="1010 150 180 48">
+    <rect x="1010" y="150" width="180" height="48" fill="#F4F6F8"/>
+    <text x="1100" y="180" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">客户端 B</text>
+  </g>
+
+  <line x1="200" y1="198" x2="200" y2="560" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="500" y1="198" x2="500" y2="560" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="800" y1="198" x2="800" y2="560" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="1100" y1="198" x2="1100" y2="560" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <g id="step1" data-pptx-bounds="200 232 300 36">
+    <text x="350" y="248" font-size="18" fill="#1565C0" text-anchor="middle">① 发送消息</text>
+    <line x1="200" y1="258" x2="500" y2="258" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step2" data-pptx-bounds="466 270 290 64">
+    <rect x="470" y="278" width="280" height="50" fill="#F4F6F8"/>
+    <text x="610" y="308" font-size="17" fill="#263238" text-anchor="middle">② 三层限流 + 去重 + 生成 msgId</text>
+  </g>
+
+  <g id="step3" data-pptx-bounds="200 346 300 36">
+    <text x="350" y="362" font-size="18" fill="#607D8B" text-anchor="middle">③ 立即回 ACK</text>
+    <line x1="500" y1="372" x2="200" y2="372" stroke="#1565C0" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step4" data-pptx-bounds="500 390 300 36">
+    <text x="650" y="406" font-size="18" fill="#1565C0" text-anchor="middle">④ gRPC 转发（跨机）</text>
+    <line x1="500" y1="416" x2="800" y2="416" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step5" data-pptx-bounds="800 434 300 36">
+    <text x="950" y="450" font-size="18" fill="#1565C0" text-anchor="middle">⑤ 投递消息</text>
+    <line x1="800" y1="460" x2="1100" y2="460" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="note" data-pptx-bounds="64 520 1152 72">
+    <text x="64" y="546" font-size="20" fill="#607D8B">接收方本机在线 → 直接转发；跨机 → gRPC NotifyTextChatMsg</text>
+    <text x="64" y="578" font-size="20" fill="#607D8B">消息异步入队（msg:queue:pending），落库不阻塞 ACK</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">05</text>
+  </g>
+</svg>

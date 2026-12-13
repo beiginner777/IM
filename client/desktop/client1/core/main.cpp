@@ -7,6 +7,7 @@
 #include "network/tcpthread.h"
 #include <thread>
 #include <chrono>
+#include <QSslSocket>
 
 int main(int argc, char *argv[])
 {
@@ -26,7 +27,7 @@ int main(int argc, char *argv[])
     AuthServerHost = settings.value("AuthServer/Host").toString();
     AuthServerPort = settings.value("AuthServer/Port").toString();
     QString AuthServerScheme = settings.value("AuthServer/Scheme", "http").toString();
-    // 拼接认证服务器地址（Nginx 统一入口，支持 http/https 配置）
+    // 拼接认证服务器地址（统一入口，支持 http/https 配置）
     Auth_Url_Prefix = AuthServerScheme + "://" + AuthServerHost + ":" + AuthServerPort;
     qDebug() << "AuthServerAddr = " << Auth_Url_Prefix;
 

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="ending" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">技术栈总结</text>
+  </g>
+
+  <g id="q1" data-pptx-bounds="64 168 560 180">
+    <rect x="64" y="168" width="560" height="180" fill="#F4F6F8"/>
+    <text x="88" y="208" font-size="24" font-weight="bold" fill="#1565C0">网络</text>
+    <text x="88" y="248" font-size="20" fill="#263238">Nginx（统一入口 + 限流）</text>
+    <text x="88" y="282" font-size="20" fill="#263238">Boost.Beast / Boost.Asio</text>
+  </g>
+
+  <g id="q2" data-pptx-bounds="656 168 560 180">
+    <rect x="656" y="168" width="560" height="180" fill="#F4F6F8"/>
+    <text x="680" y="208" font-size="24" font-weight="bold" fill="#1565C0">通信</text>
+    <text x="680" y="248" font-size="20" fill="#263238">gRPC（控制面）</text>
+    <text x="680" y="282" font-size="20" fill="#263238">自定义 TCP 协议（数据面）</text>
+  </g>
+
+  <g id="q3" data-pptx-bounds="64 372 560 180">
+    <rect x="64" y="372" width="560" height="180" fill="#F4F6F8"/>
+    <text x="88" y="412" font-size="24" font-weight="bold" fill="#1565C0">存储</text>
+    <text x="88" y="452" font-size="20" fill="#263238">Redis Sentinel（主从 + 哨兵）</text>
+    <text x="88" y="486" font-size="20" fill="#263238">MySQL 主从 + 分表</text>
+  </g>
+
+  <g id="q4" data-pptx-bounds="656 372 560 180">
+    <rect x="656" y="372" width="560" height="180" fill="#F4F6F8"/>
+    <text x="680" y="412" font-size="24" font-weight="bold" fill="#1565C0">自研中间件</text>
+    <text x="680" y="452" font-size="20" fill="#263238">布隆过滤器 / 令牌桶 / JWT</text>
+    <text x="680" y="486" font-size="20" fill="#263238">一致性哈希 / 消息去重</text>
+  </g>
+
+  <g id="takeaway" data-pptx-bounds="64 580 1152 64">
+    <rect x="64" y="580" width="1152" height="64" fill="#1565C0"/>
+    <text x="640" y="620" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">先 ACK 后落库 + 三层限流 + 分表 —— 扛高并发的三块基石</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">10</text>
+  </g>
+</svg>

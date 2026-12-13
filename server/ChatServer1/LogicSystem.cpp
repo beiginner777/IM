@@ -119,7 +119,7 @@ void LogicSystem::dealTask()
 
 void LogicSystem::registerFunctionCallbacks()
 {
-	handlers_[ID_REGISTER_REQ] = std::bind(&LogicSystem::registerToStatusServer, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
+	handlers_[ID_REG_USER] = std::bind(&LogicSystem::registerToStatusServer, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
 	handlers_[ID_CHAT_LOGIN] = std::bind(&LogicSystem::loginHandle, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
 	handlers_[ID_SEARCH_USER_REQ] = std::bind(&LogicSystem::searchHandle, this, std::placeholders::_1,std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);
 	handlers_[ID_APPLY_FRIEND_REQ] = std::bind(&LogicSystem::applyHandle, this, std::placeholders::_1,std::placeholders::_2, std::placeholders::_3, std::placeholders::_4);

@@ -1,0 +1,82 @@
+{
+  "roles": {
+    "body": {
+      "family": "Microsoft YaHei, Segoe UI, sans-serif",
+      "size": 24.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 3.9,
+      "latin_chars_per_100px": 8.1,
+      "caps_chars_per_100px": 7.5,
+      "digits_chars_per_100px": 7.1,
+      "citation_chars_per_100px": 7.5,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 831.4,
+        "slide": "P01",
+        "text": "Hook：一条消息，如何在多台服务器之间完成「收 → 校验 → 转发 → 落库」"
+      }
+    },
+    "title": {
+      "family": "Microsoft YaHei, Segoe UI, sans-serif",
+      "size": 42.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 2.2,
+      "latin_chars_per_100px": 4.6,
+      "caps_chars_per_100px": 4.3,
+      "digits_chars_per_100px": 4.1,
+      "citation_chars_per_100px": 4.3,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 779.7,
+        "slide": "P08",
+        "text": "存储层：Redis Sentinel + MySQL 主从"
+      }
+    },
+    "subtitle": {
+      "family": "Microsoft YaHei, Segoe UI, sans-serif",
+      "size": 32.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 2.9,
+      "latin_chars_per_100px": 6.1,
+      "caps_chars_per_100px": 5.6,
+      "digits_chars_per_100px": 5.4,
+      "citation_chars_per_100px": 5.6,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1802.5,
+        "slide": "P10",
+        "text": "用成熟组件（Nginx/gRPC/Boost.Asio/Redis/MySQL…"
+      }
+    },
+    "annotation": {
+      "family": "Microsoft YaHei, Segoe UI, sans-serif",
+      "size": 18.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 5.2,
+      "latin_chars_per_100px": 10.8,
+      "caps_chars_per_100px": 10.0,
+      "digits_chars_per_100px": 9.5,
+      "citation_chars_per_100px": 10.0,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "data": {
+      "family": "Consolas, monospace",
+      "size": 18.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 5.2,
+      "latin_chars_per_100px": 9.4,
+      "caps_chars_per_100px": 9.0,
+      "digits_chars_per_100px": 9.5,
+      "citation_chars_per_100px": 9.4,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    }
+  },
+  "script_samples": {},
+  "source": "spec_lock.md",
+  "generated_at": "2026-12-04T17:45:51Z",
+  "notes": [
+    "every role is measured at normal weight; recalibrate a role realized as bold deck-wide with --role NAME:FAMILY:SIZE:bold: bold widens Latin and digits about 7%, while the bundled advance table gives CJK one width for both weights"
+  ]
+}

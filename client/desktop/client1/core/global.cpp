@@ -5,7 +5,7 @@
 #include <QString>
 #include <QLineEdit>
 #include "core/userdata.h"
-#include "data/fileuploadmsg.h"
+#include "network/fileuploadmsg.h"
 #include "data/usermanager.h"
 #include "data/loadlocaldata.h"
 
@@ -166,6 +166,8 @@ QPixmap returnPixMapByUrl(QString url)
                 obj["download_file_type"] = file_info->type_;
                 QJsonDocument doc(obj);
                 QByteArray data = doc.toJson(QJsonDocument::Compact);
+                if(url == "jerry.jpg") qDebug() << "[DEBUG]" << ": " << __FILE__ << ":" << __LINE__;
+                qDebug() << "[Download Request] " << __FILE__ << ":" << __LINE__ << ", file_name = " << url;
                 emit FileUploadMsg::GetInstance()->signalSendData(ID_DOWN_LOAD_FILE_REQ,data);
                 // 将这个文件的下载信息添加到数据库
                 emit LoadLocalData::GetInstance()->signalAddTransferToDb(url, 0, 0, local_path,TRANSFER_STATE::Downloading

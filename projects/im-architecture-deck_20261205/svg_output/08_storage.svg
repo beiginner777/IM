@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#00ACC1"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">存储层：Redis Sentinel + MySQL 主从</text>
+  </g>
+
+  <g id="sec-redis" data-pptx-bounds="64 150 560 40">
+    <text x="64" y="178" font-size="24" font-weight="bold" fill="#1565C0">Redis Sentinel — 主从 + 哨兵</text>
+  </g>
+
+  <g id="redis-master" data-pptx-bounds="244 250 200 56">
+    <rect x="244" y="250" width="200" height="56" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="344" y="284" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">Master :6380</text>
+  </g>
+  <g id="redis-s1" data-pptx-bounds="130 360 180 52">
+    <rect x="130" y="360" width="180" height="52" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="220" y="392" font-size="19" fill="#263238" text-anchor="middle">Slave-1 :6381</text>
+  </g>
+  <g id="redis-s2" data-pptx-bounds="378 360 180 52">
+    <rect x="378" y="360" width="180" height="52" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="468" y="392" font-size="19" fill="#263238" text-anchor="middle">Slave-2 :6382</text>
+  </g>
+  <g id="redis-sent1" data-pptx-bounds="84 470 130 44">
+    <rect x="84" y="470" width="130" height="44" fill="#F4F6F8"/>
+    <text x="149" y="497" font-size="17" fill="#607D8B" text-anchor="middle">Sentinel-1</text>
+  </g>
+  <g id="redis-sent2" data-pptx-bounds="244 470 130 44">
+    <rect x="244" y="470" width="130" height="44" fill="#F4F6F8"/>
+    <text x="309" y="497" font-size="17" fill="#607D8B" text-anchor="middle">Sentinel-2</text>
+  </g>
+  <g id="redis-sent3" data-pptx-bounds="404 470 130 44">
+    <rect x="404" y="470" width="130" height="44" fill="#F4F6F8"/>
+    <text x="469" y="497" font-size="17" fill="#607D8B" text-anchor="middle">Sentinel-3</text>
+  </g>
+
+  <line x1="330" y1="306" x2="226" y2="358" stroke="#00ACC1" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="358" y1="306" x2="462" y2="358" stroke="#00ACC1" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="149" y1="468" x2="344" y2="308" stroke="#607D8B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="309" y1="468" x2="344" y2="308" stroke="#607D8B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="469" y1="468" x2="344" y2="308" stroke="#607D8B" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+  <g id="sec-mysql" data-pptx-bounds="656 150 560 40">
+    <text x="656" y="178" font-size="24" font-weight="bold" fill="#1565C0">MySQL 主从 — 读写分离</text>
+  </g>
+
+  <g id="mysql-master" data-pptx-bounds="836 250 200 56">
+    <rect x="836" y="250" width="200" height="56" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="936" y="284" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">Master :3307</text>
+  </g>
+  <g id="mysql-slave" data-pptx-bounds="836 360 200 56">
+    <rect x="836" y="360" width="200" height="56" fill="#FFFFFF" stroke="#00ACC1" stroke-width="2"/>
+    <text x="936" y="394" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">Slave :3308</text>
+  </g>
+  <line x1="936" y1="306" x2="936" y2="358" stroke="#00ACC1" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="996" y="335" font-size="17" fill="#607D8B">主写</text>
+  <text x="996" y="390" font-size="17" fill="#607D8B">从读</text>
+
+  <g id="note" data-pptx-bounds="64 550 1152 96">
+    <text x="64" y="576" font-size="20" fill="#607D8B">Redis：主写从读，Master 宕机由 Sentinel 投票（quorum=2）自动提升 Slave</text>
+    <text x="64" y="608" font-size="20" fill="#607D8B">MySQL：binlog 主从复制，读走从库；消息表按 thread_id 分 4 张</text>
+    <text x="64" y="640" font-size="20" fill="#607D8B">用途：Redis（会话/token/队列/限流），MySQL（用户/消息/好友关系）</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">08</text>
+  </g>
+</svg>

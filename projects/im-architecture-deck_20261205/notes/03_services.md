@@ -1,0 +1,1 @@
+拆分的核心原则是：控制面用短连接，数据面用长连接。AuthServer 和 StatusServer 走 HTTP 或 gRPC，因为登录和注册频率低、不需要长连接；而 ChatServer 和 ResourceServer 走 TCP 长连接，因为消息和文件是高频数据流。每个服务职责单一，方便独立扩容。

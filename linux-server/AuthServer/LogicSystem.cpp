@@ -320,7 +320,6 @@ void LogicSystem::registerPostHandler()
 			if (!oldServer.empty() && oldServer != reply.name()) {
 				KickUserClient::getInstance()->NotifyKickUser(oldServer, userInfo->uid_);
 			}
-			// TODO 踢掉本地的旧TCP session
 			// 4. 记录新 session
 			RedisManager::getInstance()->Set(user_ip_key, reply.name());
 		}

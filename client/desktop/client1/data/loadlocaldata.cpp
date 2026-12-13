@@ -1,6 +1,6 @@
 #include "loadlocaldata.h"
 #include "core/userdata.h"
-#include "dialogs/loadingdialog.h"
+#include "ui/loadingdialog.h"
 #include "usermanager.h"
 
 LoadLocalData::LoadLocalData()
