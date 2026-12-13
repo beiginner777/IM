@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../bin/StatusServer"
-  "../bin/StatusServer.pdb"
+  "/root/workspace/code/IM/linux-server/bin/StatusServer"
+  "/root/workspace/code/IM/linux-server/bin/StatusServer.pdb"
   "CMakeFiles/StatusServer.dir/StatusServer/CServer.cpp.o"
   "CMakeFiles/StatusServer.dir/StatusServer/CServer.cpp.o.d"
   "CMakeFiles/StatusServer.dir/StatusServer/CSession.cpp.o"

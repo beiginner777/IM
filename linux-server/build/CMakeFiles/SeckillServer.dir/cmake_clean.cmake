@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../bin/SeckillServer"
-  "../bin/SeckillServer.pdb"
+  "/root/workspace/code/IM/linux-server/bin/SeckillServer"
+  "/root/workspace/code/IM/linux-server/bin/SeckillServer.pdb"
   "CMakeFiles/SeckillServer.dir/SeckillServer/HttpConnection.cpp.o"
   "CMakeFiles/SeckillServer.dir/SeckillServer/HttpConnection.cpp.o.d"
   "CMakeFiles/SeckillServer.dir/SeckillServer/LogicSystem.cpp.o"
@@ -15,10 +15,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/SeckillServer.dir/SeckillServer/StatusClientSession.cpp.o.d"
   "CMakeFiles/SeckillServer.dir/SeckillServer/main.cpp.o"
   "CMakeFiles/SeckillServer.dir/SeckillServer/main.cpp.o.d"
-  "CMakeFiles/SeckillServer.dir/SeckillServer/message.grpc.pb.cc.o"
-  "CMakeFiles/SeckillServer.dir/SeckillServer/message.grpc.pb.cc.o.d"
-  "CMakeFiles/SeckillServer.dir/SeckillServer/message.pb.cc.o"
-  "CMakeFiles/SeckillServer.dir/SeckillServer/message.pb.cc.o.d"
 )
 
 # Per-language clean rules from dependency scanning.

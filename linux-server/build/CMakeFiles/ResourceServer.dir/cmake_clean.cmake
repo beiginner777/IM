@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../bin/ResourceServer"
-  "../bin/ResourceServer.pdb"
+  "/root/workspace/code/IM/linux-server/bin/ResourceServer"
+  "/root/workspace/code/IM/linux-server/bin/ResourceServer.pdb"
   "CMakeFiles/ResourceServer.dir/ResourceServer/CServer.cpp.o"
   "CMakeFiles/ResourceServer.dir/ResourceServer/CServer.cpp.o.d"
   "CMakeFiles/ResourceServer.dir/ResourceServer/CSession.cpp.o"

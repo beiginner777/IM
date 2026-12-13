@@ -995,7 +995,7 @@ void LogicSystem::dealImageChatMsg(std::shared_ptr<CSession> session, short msgI
 	int touid = root["touid"].asInt();
 	int thread_id = root["thread_id"].asInt();
 	std::string md5 = root["md5"].asString();
-	std::string file_name = root["name"].asString();
+	std::string file_name = root["filename"].asString();
 	std::string token = root["token"].asString();
 	std::string unique_id = root["unique_id"].asString();
 	int type = root["type"].asInt();
@@ -1024,7 +1024,7 @@ void LogicSystem::dealImageChatMsg(std::shared_ptr<CSession> session, short msgI
 	rtvalue["thread_id"] = thread_id;
 	rtvalue["unique_id"] = unique_id;
 	rtvalue["chat_time"] = chat_msg->chat_time;
-	rtvalue["unique_name"] = file_name;
+	rtvalue["filename"] = file_name;
 	rtvalue["status"] = MsgStatus::UN_READ;
 	rtvalue["code"] = SUCCESS;
 	rtvalue["message"] = "send new image message success.";

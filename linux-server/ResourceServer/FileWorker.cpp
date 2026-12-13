@@ -237,7 +237,7 @@ void FileWorker::handleUploadHeadIcon(std::shared_ptr<FileTask> task)
 	rtvalue["uid"] = uid;
 	rtvalue["seq"] = seq;
 	rtvalue["lastseq"] = lastSeq;
-	rtvalue["file"] = fileName;
+	rtvalue["filename"] = fileName;
 	rtvalue["md5"] = md5;
 	rtvalue["totol_size"] = totolSize;
 	rtvalue["trans_size"] = transferredSize;
@@ -320,7 +320,7 @@ void FileWorker::handleUploadFile(std::shared_ptr<FileTask> task)
 	std::cout << "write " << fileName << "(" << seq << "/ " << lastSeq << ")" << " into " << fullPath << " success." << std::endl;
 	rtvalue["seq"] = seq;
 	rtvalue["lastseq"] = lastSeq;
-	rtvalue["file"] = fileName;
+	rtvalue["filename"] = fileName;
 	rtvalue["md5"] = md5;
 	rtvalue["totol_size"] = totolSize;
 	rtvalue["trans_size"] = transferredSize;

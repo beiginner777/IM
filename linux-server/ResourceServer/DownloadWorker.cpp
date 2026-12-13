@@ -57,6 +57,7 @@ void DownloadWorker::taskHandler(std::shared_ptr<DownloadTask> task)
 	Json::Value rtvalue;
 	rtvalue["code"] = SUCCESS;
 	rtvalue["message"] = "download file task processed successfully";
+	rtvalue["download_file"] = download_file;
 	Defer defer([session, this, &rtvalue]() {
 		session->Send(rtvalue.toStyledString(), ID_DOWN_LOAD_FILE_RSP);
 		});
@@ -78,6 +79,7 @@ void DownloadWorker::taskHandler(std::shared_ptr<DownloadTask> task)
 		rtvalue["message"] = "download file failed, open file error.";
 		return;
 	}
+	std::cout << "download_file = " << download_file << ", verify success and then search file ... \n"; 
 	if (seq == 1) {
 		// 获取文件大小
 		infile.seekg(0, std::ios::end);

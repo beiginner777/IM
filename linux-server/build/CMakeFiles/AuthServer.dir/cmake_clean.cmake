@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../bin/AuthServer"
-  "../bin/AuthServer.pdb"
+  "/root/workspace/code/IM/linux-server/bin/AuthServer"
+  "/root/workspace/code/IM/linux-server/bin/AuthServer.pdb"
   "CMakeFiles/AuthServer.dir/AuthServer/AuthServer.cpp.o"
   "CMakeFiles/AuthServer.dir/AuthServer/AuthServer.cpp.o.d"
   "CMakeFiles/AuthServer.dir/AuthServer/HttpConnection.cpp.o"
