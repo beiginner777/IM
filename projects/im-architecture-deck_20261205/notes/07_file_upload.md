@@ -1,0 +1,1 @@
+大文件不能一次传完。客户端把文件切成一片一片，经 ChatServer 用一致性哈希路由到某个 ResourceServer，由 FileWorker 逐片写磁盘。每写完一片就把进度更新到 Redis 的 FileInfo 里。断点续传的原理就是：重传前先查 Redis 里的进度，从下一个没完成的片继续传。下载侧还做了 realpath 校验，防止目录穿越。

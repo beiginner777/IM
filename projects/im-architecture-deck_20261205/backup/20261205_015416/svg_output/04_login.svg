@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1565C0"/>
+    </marker>
+  </defs>
+
+  <rect id="bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header" data-pptx-bounds="64 48 1152 56">
+    <rect x="64" y="62" width="6" height="36" fill="#1565C0"/>
+    <text x="86" y="90" font-size="42" font-weight="bold" fill="#263238">登录 + 服务发现时序</text>
+  </g>
+
+  <g id="actor-client" data-pptx-bounds="60 150 180 48">
+    <rect x="60" y="150" width="180" height="48" fill="#F4F6F8"/>
+    <text x="150" y="180" font-size="20" font-weight="bold" fill="#263238" text-anchor="middle">客户端</text>
+  </g>
+  <g id="actor-nginx" data-pptx-bounds="310 150 180 48">
+    <rect x="310" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="400" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Nginx</text>
+  </g>
+  <g id="actor-auth" data-pptx-bounds="560 150 180 48">
+    <rect x="560" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="650" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">AuthServer</text>
+  </g>
+  <g id="actor-status" data-pptx-bounds="810 150 180 48">
+    <rect x="810" y="150" width="180" height="48" fill="#1565C0"/>
+    <text x="900" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">StatusServer</text>
+  </g>
+  <g id="actor-mysql" data-pptx-bounds="1060 150 180 48">
+    <rect x="1060" y="150" width="180" height="48" fill="#00ACC1"/>
+    <text x="1150" y="180" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">MySQL</text>
+  </g>
+
+  <line x1="150" y1="198" x2="150" y2="600" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="400" y1="198" x2="400" y2="600" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="650" y1="198" x2="650" y2="600" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="900" y1="198" x2="900" y2="600" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="1150" y1="198" x2="1150" y2="600" stroke="#E0E4E8" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <g id="step1" data-pptx-bounds="150 236 250 36">
+    <text x="275" y="252" font-size="18" fill="#1565C0" text-anchor="middle">① POST /loginAddr</text>
+    <line x1="150" y1="262" x2="400" y2="262" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step2" data-pptx-bounds="400 278 250 36">
+    <text x="525" y="294" font-size="18" fill="#607D8B" text-anchor="middle">转发</text>
+    <line x1="400" y1="304" x2="650" y2="304" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step3" data-pptx-bounds="650 320 500 36">
+    <text x="900" y="336" font-size="18" fill="#1565C0" text-anchor="middle">② 布隆预判 + 读用户 + bcrypt 校验</text>
+    <line x1="650" y1="346" x2="1150" y2="346" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step4" data-pptx-bounds="650 362 250 36">
+    <text x="775" y="378" font-size="18" fill="#1565C0" text-anchor="middle">③ gRPC GetChatServer</text>
+    <line x1="650" y1="388" x2="900" y2="388" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step5" data-pptx-bounds="650 404 250 36">
+    <text x="775" y="420" font-size="18" fill="#607D8B" text-anchor="middle">返回 host/port</text>
+    <line x1="900" y1="430" x2="650" y2="430" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="step6" data-pptx-bounds="150 446 500 36">
+    <text x="400" y="462" font-size="18" fill="#1565C0" text-anchor="middle">④ 返回 ChatServer 地址 + JWT</text>
+    <line x1="650" y1="472" x2="150" y2="472" stroke="#1565C0" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+
+  <g id="note" data-pptx-bounds="64 530 1152 72">
+    <text x="64" y="560" font-size="20" fill="#607D8B">登录后：异地登录检测（对比上次 IP）→ 踢旧设备 → 记录新 session（Redis）</text>
+    <text x="64" y="592" font-size="20" fill="#607D8B">JWT 由 AuthServer 签发（HMAC-SHA256），客户端携带 token 连接分配的 ChatServer</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="1152 660 64 36">
+    <text x="1216" y="688" font-size="18" fill="#607D8B" text-anchor="end">04</text>
+  </g>
+</svg>

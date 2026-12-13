@@ -892,12 +892,16 @@ void SqliteManager::loadChatMessage(int thread_id)
 //                download_file->total_size_ = msg_info->total_size_;
 //                UserManager::GetInstance()->add_download_file(content, download_file);
                 UserManager::GetInstance()->add_trans_file(content, msg_info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
+
             }
             QUuid uuid = QUuid::createUuid();
             QString unique_id = uuid.toString();
             data = std::make_shared<ImageDataBase>(msg_info,message_id,unique_id,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                    CHAT_MSG_TYPE::PIC_MSG,sender_id,recv_id,status,createdTime);
-
+            if(msg_info->_state == TRANSFER_STATE::Downloading){
+                emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(data->GetContent());
+            }
         }else if(message_type == int(CHAT_MSG_TYPE::FILE_MSG)){
             std::shared_ptr<MsgInfo> msg_info;
             int self_uid = UserManager::GetInstance()->getUid();
@@ -914,11 +918,16 @@ void SqliteManager::loadChatMessage(int thread_id)
 //                download_file->total_size_ = msg_info->total_size_;
 //                UserManager::GetInstance()->add_download_file(content, download_file);
                 UserManager::GetInstance()->add_trans_file(content, msg_info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
+
             }
             QUuid uuid = QUuid::createUuid();
             QString unique_id = uuid.toString();
             data = std::make_shared<ImageDataBase>(msg_info,message_id,unique_id,thread_id,CHAT_THREAD_TYPE::CHAT_THREAD_TYPE_PRIVATE,
                                                    CHAT_MSG_TYPE::FILE_MSG,sender_id,recv_id,status,createdTime);
+            if(msg_info->_state == TRANSFER_STATE::Downloading){
+                emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(data->GetContent());
+            }
         }else{
 
         }

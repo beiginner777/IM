@@ -188,6 +188,9 @@ ChatDialog::ChatDialog(QWidget *parent) :
 
 // 本地加载聊天数据
     connect(LoadLocalData::GetInstance().get(),&LoadLocalData::signalNotifyLoadMoreMsgFromLocal,this,&ChatDialog::slotNotifyLoadMoreMsgFromLocal);
+
+// 收到聊天的图片/文件下载完成的通知
+    connect(FileUploadMsg::GetInstance().get(), &FileUploadMsg::signalAppendImageOrFileIndex, this, &ChatDialog::slotAppendImageOrFileIndex);
 }
 
 void ChatDialog::slotCreatePrivateChat(QJsonObject obj)
@@ -752,6 +755,7 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
 //                UserManager::GetInstance()->add_download_file(content,file_info);
 
                 UserManager::GetInstance()->add_trans_file(content, info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
 
                 // 那么就去向资源服务器请求文件下载
                 QJsonObject send_obj;
@@ -826,6 +830,7 @@ void ChatDialog::slotLoadChatMsgs(QJsonObject jsonObj)
 //                UserManager::GetInstance()->add_download_file(content,file_info);
 
                 UserManager::GetInstance()->add_trans_file(content, info);
+                UserManager::GetInstance()->addDownloadFileWithThreadid(content, thread_id);
                 // 那么就去向资源服务器请求文件下载
                 QJsonObject send_obj;
                 send_obj["download_file"] = content;
@@ -906,4 +911,12 @@ void ChatDialog::slotNotifyLoadMoreMsgFromLocal(int thread_id, std::vector<std::
     ui->Chat->insertChatMsgs(datas);
     // 设置为 不是加载状态
     ui->Chat->SetIsLoading(false);
+}
+
+void ChatDialog::slotAppendImageOrFileIndex(std::shared_ptr<ChatDataBase> data)
+{
+    qDebug() << "Chat File: " << data->GetContent() << " download success.";
+    if(cur_thread_id_ == data->GetThreadId()) {
+        ui->Chat->appendChatMsg(data);
+    }
 }

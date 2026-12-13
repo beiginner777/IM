@@ -222,6 +222,17 @@ void ChatDataModel::appendChatDataItem(std::shared_ptr<ChatDataBase> data)
 {
     // qDebug() << " ============================= APPEND INTO CHATVIEW ====================================== ";
 
+    // 如果是正在下载的图片or文件，那么就等待下载完成之后再追加到ChatDataView
+    CHAT_MSG_TYPE msg_type = data->GetMsgType();
+    if(msg_type != CHAT_MSG_TYPE::TEXT_MSG) {
+        std::shared_ptr<ImageDataBase> file = std::dynamic_pointer_cast<ImageDataBase>(data);
+        std::shared_ptr<MsgInfo> msg_info = file->msg_info_;
+        if(msg_info->_state == TRANSFER_STATE::Downloading) {
+            qDebug() << "[INFO] 文件正在下载中，下载完成即可显示在ChatDataView.";
+            return;
+        }
+    }
+
     const int row = int(items_.size());
     beginInsertRows(QModelIndex(), row, row);
 
@@ -319,12 +330,8 @@ void ChatDataModel::appendChatDataItem(std::shared_ptr<ChatDataBase> data)
         // to do ... mime_type_ =
 
         item.file_ = trans_file_info;
-
-        if(msg_info->_state == TRANSFER_STATE::Downloading){
-            emit FileUploadMsg::GetInstance()->signalContinueDownloadFile(data->GetContent());
-        }
-
     }
+
     items_.push_back(item);
     endInsertRows();
     emit signalAppendChatDataItem();
@@ -1274,7 +1281,6 @@ QSize ChatDataDelegate::measurePicContent(const QModelIndex& index,
 {
     QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
     int state = index.data(ChatDataModel::ChatDataItemRoles::FileTransferStatusRole).toInt();
-    if(state == TRANSFER_STATE::Downloading) local_path = ":/res/jerry.jpg";
     QPixmap pm = QPixmap(local_path);
     if (pm.isNull()) {
         // 图片加载失败：用一行文字的高度做兜底
@@ -1301,7 +1307,6 @@ void ChatDataDelegate::drawPicContent(QPainter* p,
 
     int state = index.data(ChatDataModel::ChatDataItemRoles::FileTransferStatusRole).toInt();
     QString local_path = index.data(ChatDataModel::ChatDataItemRoles::FileLocalPathRole).toString();
-    if(state == TRANSFER_STATE::Downloading) local_path = ":/res/jerry.jpg";
     QPixmap pm = QPixmap(local_path);
     if (pm.isNull()) {
         qDebug() << "[Delegate] local_path = " << local_path;

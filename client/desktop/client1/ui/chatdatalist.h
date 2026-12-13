@@ -98,7 +98,7 @@ public:
 
 public slots:
     void slotUpdateUploadStatus(QString unique_name);
-    void slotUpdateDownloadStatus(QString unique_name);
+    void slotUpdateDownloadStatus(QString unique_name); // 没有信号触发了，下载进度不显示了
     void slotChangeTransStatus(const QModelIndex& index);
 
 protected:

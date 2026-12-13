@@ -1,0 +1,1 @@
+登录一共四步。第一步，客户端把用户名密码 POST 到 AuthServer。第二步，先用布隆过滤器预判用户名是否存在，过滤掉大部分不存在的请求，再读 MySQL、用 bcrypt 校验密码。第三步，调 StatusServer 的 gRPC 接口，拿一个并发连接数最低的 ChatServer。第四步，签发 JWT 并返回 ChatServer 的地址。之后客户端就拿着 token 连上分配的 ChatServer。

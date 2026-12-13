@@ -1,0 +1,288 @@
+{
+  "schema": "ppt-master.pptx-postflight-report.v1",
+  "status": "passed-with-warnings",
+  "output": {
+    "path": "E:\\File\\jerry\\IM\\projects\\im-architecture-deck_20261205\\exports\\im-architecture-deck_20261205_015416.pptx",
+    "bytes": 55796
+  },
+  "source": {
+    "svg_slide_count": 10,
+    "layout_definition_count": 0,
+    "fingerprint": {
+      "algorithm": "sha256",
+      "digest": "0adfa0d6cdfa168046641575c375b7d77f3b3dde848b273b6f5df54c15aeb6ae",
+      "file_count": 10,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "0fc3fe2d1bc62f84ae95fe96912d1860cf8bfeb49fa884339521f37220d2196b"
+        },
+        {
+          "file": "02_architecture.svg",
+          "sha256": "59e74c1fa3dff4f5861463b396a1c08f43dc2d1246384a4a26df63193d93a0a3"
+        },
+        {
+          "file": "03_services.svg",
+          "sha256": "acd7e357eb6eb6c1d9a627d077803e4563813753f0917b1fbd243b87a0366ddb"
+        },
+        {
+          "file": "04_login.svg",
+          "sha256": "5e711d8f954a6e10a0f8c333b85c04335f21fbe75731dee67c6cdac5dc85492c"
+        },
+        {
+          "file": "05_message.svg",
+          "sha256": "e0bdf2a03399f1f71bb5c1b8054536db47157af1e2ba21d05e4d8de444d90986"
+        },
+        {
+          "file": "06_message_store.svg",
+          "sha256": "d6ee37f82cdd5422eac3dbfc0b0f60bf9fc1492c1adc0956d7de46b89d8d4d00"
+        },
+        {
+          "file": "07_file_upload.svg",
+          "sha256": "d57125413299544949e4262d1a3211097e07eb25e8e2b0decc83bf5194147afa"
+        },
+        {
+          "file": "08_storage.svg",
+          "sha256": "813f004a644058e982184e0152ccec33f4495cebe435194367fc61b9a4b1ea9c"
+        },
+        {
+          "file": "09_rate_limit.svg",
+          "sha256": "edc49af867ca82cd9c00e2ac91eda99f9d5cd99f12d9cf31b76e305322b45ad8"
+        },
+        {
+          "file": "10_tech_stack.svg",
+          "sha256": "c908598e27ec8d64d0584aeb2aa17586bf40be7d3c8312721a0d1f42d98ddda5"
+        }
+      ]
+    },
+    "authoring_roundtrip": null
+  },
+  "package": {
+    "zip_integrity": "passed",
+    "corrupt_member": null,
+    "slides": 10,
+    "notes": 10,
+    "masters": 1,
+    "layouts": 1
+  },
+  "checks": {
+    "zip_integrity": "passed",
+    "slide_count": "passed",
+    "internal_relationships": "enforced-at-build",
+    "structured_package": "not-applicable",
+    "transitions": "enforced-at-build",
+    "animations": "enforced-at-build",
+    "project_svg_contract": "enforced-at-build",
+    "compatibility_normalization": "not-applicable",
+    "authoring_roundtrip": "not-applicable",
+    "quality_gate": "passed",
+    "quality_warnings": "warning",
+    "template_tokens": "passed",
+    "external_images": "passed",
+    "font_portability": "passed"
+  },
+  "quality": {
+    "status": "loaded",
+    "path": "projects\\im-architecture-deck_20261205\\validation\\svg_quality_report.json",
+    "schema": "ppt-master.svg-quality-report.v1",
+    "stage": "final",
+    "source_match": "passed",
+    "source_fingerprint": {
+      "algorithm": "sha256",
+      "digest": "0adfa0d6cdfa168046641575c375b7d77f3b3dde848b273b6f5df54c15aeb6ae",
+      "file_count": 10,
+      "files": [
+        {
+          "file": "01_cover.svg",
+          "sha256": "0fc3fe2d1bc62f84ae95fe96912d1860cf8bfeb49fa884339521f37220d2196b"
+        },
+        {
+          "file": "02_architecture.svg",
+          "sha256": "59e74c1fa3dff4f5861463b396a1c08f43dc2d1246384a4a26df63193d93a0a3"
+        },
+        {
+          "file": "03_services.svg",
+          "sha256": "acd7e357eb6eb6c1d9a627d077803e4563813753f0917b1fbd243b87a0366ddb"
+        },
+        {
+          "file": "04_login.svg",
+          "sha256": "5e711d8f954a6e10a0f8c333b85c04335f21fbe75731dee67c6cdac5dc85492c"
+        },
+        {
+          "file": "05_message.svg",
+          "sha256": "e0bdf2a03399f1f71bb5c1b8054536db47157af1e2ba21d05e4d8de444d90986"
+        },
+        {
+          "file": "06_message_store.svg",
+          "sha256": "d6ee37f82cdd5422eac3dbfc0b0f60bf9fc1492c1adc0956d7de46b89d8d4d00"
+        },
+        {
+          "file": "07_file_upload.svg",
+          "sha256": "d57125413299544949e4262d1a3211097e07eb25e8e2b0decc83bf5194147afa"
+        },
+        {
+          "file": "08_storage.svg",
+          "sha256": "813f004a644058e982184e0152ccec33f4495cebe435194367fc61b9a4b1ea9c"
+        },
+        {
+          "file": "09_rate_limit.svg",
+          "sha256": "edc49af867ca82cd9c00e2ac91eda99f9d5cd99f12d9cf31b76e305322b45ad8"
+        },
+        {
+          "file": "10_tech_stack.svg",
+          "sha256": "c908598e27ec8d64d0584aeb2aa17586bf40be7d3c8312721a0d1f42d98ddda5"
+        }
+      ]
+    },
+    "summary": {
+      "total": 10,
+      "passed": 0,
+      "warnings": 10,
+      "errors": 0
+    },
+    "categories": {
+      "blocking": {
+        "count": 0,
+        "issues": []
+      },
+      "introduced": {
+        "count": 18,
+        "issues": [
+          {
+            "file": "01_cover.svg",
+            "message": "1 ungrouped top-level Slide-local element(s) in svg_output (<rect id=\"plane\">); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "02_architecture.svg",
+            "message": "16 ungrouped top-level Slide-local element(s) in svg_output (<line> #5, <line> #6, <line> #7, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "03_services.svg",
+            "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"card-chat\"> x=672.0, y=296.0..360.0, 3 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          },
+          {
+            "file": "04_login.svg",
+            "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): note:fill None -> '#607D8B'; note:font-size None -> '20'; text[48]:fill '#607D8B' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+          },
+          {
+            "file": "04_login.svg",
+            "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"note\"> x=64.0, y=560.0..592.0, 2 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          },
+          {
+            "file": "04_login.svg",
+            "message": "5 ungrouped top-level Slide-local element(s) in svg_output (<line> #8, <line> #9, <line> #10, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "05_message.svg",
+            "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (6 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): note:fill None -> '#607D8B'; note:font-size None -> '20'; text[41]:fill '#607D8B' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+          },
+          {
+            "file": "05_message.svg",
+            "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"note\"> x=64.0, y=546.0..578.0, 2 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          },
+          {
+            "file": "05_message.svg",
+            "message": "4 ungrouped top-level Slide-local element(s) in svg_output (<line> #7, <line> #8, <line> #9, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "06_message_store.svg",
+            "message": "7 ungrouped top-level Slide-local element(s) in svg_output (<line> #7, <line> #8, <line> #9, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "07_file_upload.svg",
+            "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (8 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): note:fill None -> '#607D8B'; note:font-size None -> '20'; text[44]:fill '#607D8B' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+          },
+          {
+            "file": "07_file_upload.svg",
+            "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"note\"> x=64.0, y=546.0..610.0, 3 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          },
+          {
+            "file": "07_file_upload.svg",
+            "message": "5 ungrouped top-level Slide-local element(s) in svg_output (<line> #7, <line> #8, <line> #9, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "08_storage.svg",
+            "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (8 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): note:fill None -> '#607D8B'; note:font-size None -> '20'; text[46]:fill '#607D8B' -> None (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+          },
+          {
+            "file": "08_storage.svg",
+            "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"note\"> x=64.0, y=576.0..640.0, 3 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          },
+          {
+            "file": "08_storage.svg",
+            "message": "8 ungrouped top-level Slide-local element(s) in svg_output (<line> #10, <line> #11, <line> #12, ...); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "09_rate_limit.svg",
+            "message": "3 ungrouped top-level Slide-local element(s) in svg_output (<line> #7, <line> #8, <line> #9); group only logical content units in a top-level <g id=\"...\">. Keep genuine static page framing as a root primitive and declare a supported data-pptx-role such as \"background\" or \"decoration\""
+          },
+          {
+            "file": "10_tech_stack.svg",
+            "message": "Detected 4 paragraph-like line run(s) split across sibling <text> elements (<g id=\"q1\"> x=88.0, y=248.0..282.0, 2 lines; <g id=\"q2\"> x=680.0, y=248.0..282.0, 2 lines; <g id=\"q3\"> x=88.0, y=452.0..486.0, 2 lines; +1 more). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+          }
+        ]
+      },
+      "inherited": {
+        "count": 0,
+        "issues": []
+      },
+      "source-import": {
+        "count": 0,
+        "summary": {
+          "warning_count": 0,
+          "by_code": {}
+        }
+      }
+    }
+  },
+  "resources": {
+    "unresolved_template_tokens": [],
+    "fonts": {
+      "stacks": [
+        "Consolas, monospace",
+        "Microsoft YaHei, Segoe UI, sans-serif"
+      ],
+      "generic_only_stacks": [],
+      "unsafe_exported_faces": []
+    },
+    "images": {
+      "data_uri": 0,
+      "local": 0,
+      "external": 0,
+      "external_references": []
+    }
+  },
+  "export_policy": {
+    "project_svg_contract": "strict",
+    "dangerous_normalization_count": 0
+  },
+  "deck_motion": {
+    "transition": {
+      "effect": "fade",
+      "effect_options": {},
+      "duration": 0.4,
+      "auto_advance": null,
+      "sound": null
+    },
+    "animation": {
+      "effect": "none",
+      "effect_request": null,
+      "duration": 0.4,
+      "stagger": 0.5,
+      "trigger": "after-previous"
+    },
+    "cli_overrides": {
+      "transition": false,
+      "transition_duration": false,
+      "auto_advance": false,
+      "transition_sound": false,
+      "animation": false,
+      "animation_duration": false,
+      "animation_stagger": false,
+      "animation_trigger": false
+    },
+    "narration_timings": false
+  },
+  "backup_path": "E:\\File\\jerry\\IM\\projects\\im-architecture-deck_20261205\\backup\\20261205_015416\\svg_output",
+  "conversion_trace_path": null
+}

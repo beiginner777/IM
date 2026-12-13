@@ -119,6 +119,33 @@ public:
     std::shared_ptr<DownloadFileInfo> get_download_file(QString file);
     bool remove_download_file(QString file);
 
+    // 添加下载文件和thread_id的映射关系
+    void addDownloadFileWithThreadid(QString download_file, int thread_id) {
+        if(downloadFile_by_threadid_.count(download_file)) {
+            qDebug() << "[UserManager] error: repeat addDownloadFileWithThreadid.";
+            return;
+        }
+        downloadFile_by_threadid_[download_file] = thread_id;
+    }
+    // 移除下载文件和thread_id的映射关系
+    void removeDownloadFileWithThreadid(QString download_file) {
+        for(auto iter = downloadFile_by_threadid_.begin(); iter != downloadFile_by_threadid_.end(); ++iter) {
+            if(iter.key() == download_file) {
+                downloadFile_by_threadid_.erase(iter);
+                return;
+            }
+        }
+        qDebug() << "[UserManager] error: del addDownloadFileWithThreadid failed: download_file = "
+                 << download_file;
+    }
+    // 通过下载文件获取thread_id
+    int getThreadidByDownloadfile(QString download_file) {
+        if(downloadFile_by_threadid_.count(download_file)) {
+            return downloadFile_by_threadid_[download_file];
+        }
+        qDebug() << "[UserManager] error: cant get downloadfile by threadId, download_file = " << download_file;
+    }
+
     // 添加本地文件和unique_name的映射关系
     void AddUniqueNameByLocalPath(QString local_path, QString unique_name);
     QString GetUniqueNameByLocalPath(QString local_path);
@@ -204,6 +231,7 @@ private:
 
     QHash<QString,QString> unqiue_name_by_local_path_;
 
+    QMap<QString, int> downloadFile_by_threadid_;
 
 
 public slots:

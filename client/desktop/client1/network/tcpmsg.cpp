@@ -132,7 +132,8 @@ void TcpMsg::RecvNewImgMsg(REQUEST_ID reqId, int len, QByteArray data)
         return;
     }
 
-     UserManager::GetInstance()->add_trans_file(unique_name, msg);
+    UserManager::GetInstance()->add_trans_file(unique_name, msg);
+    UserManager::GetInstance()->addDownloadFileWithThreadid(unique_name, thread_id);
     // 请求下载
     QJsonObject send_obj;
     send_obj["download_file"] = unique_name;

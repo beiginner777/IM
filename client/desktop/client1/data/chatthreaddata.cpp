@@ -7,6 +7,10 @@ void ChatThreadData::AddMsg(std::shared_ptr<ChatDataBase> msg)
     if(_last_msg == nullptr || msg->GetMsgId() > _last_msg->GetMsgId()){
         _last_msg = msg;
     }
+    if(msg->GetMsgType() != CHAT_MSG_TYPE::TEXT_MSG) {
+        // TODO：转化为对应子类，然后判断是否是下载状态，如果不是就不需要加入
+        download_files_base_[msg->GetContent()] = msg;
+    }
     //qDebug() << "Add Msg = " << msg->GetMsgContent();
 }
 
@@ -67,4 +71,12 @@ void ChatThreadData::UpdateMsgStatus(std::shared_ptr<ChatDataBase> base_msg)
     }
     // 添加到消息记录
     AddMsg(base_msg);
+}
+
+std::shared_ptr<ChatDataBase> ChatThreadData::getBaseByDownloadfileThenRemove(QString download_file)
+{
+    if(download_files_base_.count(download_file)) {
+        return download_files_base_[download_file];
+    }
+    return nullptr;
 }

@@ -46,6 +46,7 @@ public slots:
     void slotSpecifiedChatUserLoadFinished(std::shared_ptr<ChatThreadInfo> info);
     void slotLoadChatMsgs(QJsonObject obj);
     void slotNotifyLoadMoreMsgFromLocal(int thread_id,std::vector<std::shared_ptr<ChatDataBase>> datas);
+    void slotAppendImageOrFileIndex(std::shared_ptr<ChatDataBase> data);
 
 signals:
     void signalNotifyConnList();

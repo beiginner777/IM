@@ -1,0 +1,1 @@
+先看全局。客户端经 Nginx 统一入口进入，下面分四类服务：AuthServer 负责登录鉴权，StatusServer 是服务发现中心，ChatServer1 和 ChatServer2 负责 TCP 长连接消息，ResourceServer 负责文件传输。最下面是 Redis Sentinel 和 MySQL 主从两套存储。注意 StatusServer 这个角色——其他服务启动时向它注册，登录时由它按负载分配，这是整个系统的"交通调度中枢"。

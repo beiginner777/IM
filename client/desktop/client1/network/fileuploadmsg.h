@@ -2,6 +2,7 @@
 #define FILEUPLOADMSG_H
 
 #include "core/global.h"
+#include "userdata.h"
 
 class ImageDataBase;
 
@@ -75,6 +76,7 @@ signals:
     void signalRecvNewImgMsg(std::shared_ptr<ImageDataBase>);
     void signalUpdateUploadProgress(QString);
     void signalUpdateDownloadProgress(QString);
+    void signalAppendImageOrFileIndex(std::shared_ptr<ChatDataBase> data);
 };
 
 #endif // FILEUPLOADMSG_H

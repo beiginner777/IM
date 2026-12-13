@@ -82,7 +82,7 @@ void ChatInterface::setCurChatThreadData(std::shared_ptr<ChatThreadData> cur_thr
     ui->chatDateList->SetCurThreadID(cur_thread_data_->GetThreadId());
     int other_id = cur_thread_data_->GetOtherId();
     if(other_id == 0){
-        // 说明是群聊
+        // 说明是群聊setCurChatThreadData
 
     }else{
         // 说明是私聊

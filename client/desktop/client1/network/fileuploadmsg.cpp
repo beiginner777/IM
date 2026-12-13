@@ -304,38 +304,26 @@ void FileUploadMsg::download_file(REQUEST_ID req_id, int msg_length, QByteArray 
             // 通知在线好友的头像下载完成
             emit signalOnlineFriendIconFinished(icon_uid,download_file);
             return;
-        }/*else if(download_file_type == Download_File_Type::CHAT_IMAGE){
-            //
-            auto image = UserManager::GetInstance()->get_trans_file(download_file);
-            if(image == nullptr){
-                qDebug() << "[ERROR]: cant get chat image info.";
-                return;
-            }else{
-                qDebug() << "[DEBUG]: get chat image info success.";
-                qDebug() << "CHAT_MSG_TYPE = " << image->GetMsgType();
-            }
-        }else if(download_file_type == Download_File_Type::CHAT_FILE){
-            //
-            auto image = UserManager::GetInstance()->get_chat_image(download_file);
-            if(image == nullptr){
-                qDebug() << "[ERROR]: cant get chat image info.";
-                return;
-            }else{
-                qDebug() << "[DEBUG]: get chat image info success.";
-                qDebug() << "CHAT_MSG_TYPE = " << image->GetMsgType();
-            }
-        }*/
-        // 通知界面去更新数据
+        }
+        // 如果是聊天图片或者文件，那么就需要通知界面去更新数据
         msg->_state = TRANSFER_STATE::Download_Finish;
-        emit signalUpdateDownloadProgress(download_file);
+        // emit signalUpdateDownloadProgress(download_file);
+//        std::shared_ptr<ChatDataBase> base = std::make_shared<ChatDataBase>();
+        //std::shared_ptr<MsgInfo> msg = UserManager::GetInstance()->get_trans_file(download_file);
+//        if(msg->_type == CHAT_MSG_TYPE::PIC_MSG) base = std::make_shared<ImageDataBase>();
+//        else if(msg->_type == CHAT_MSG_TYPE::FILE_MSG) base = std::make_shared<FileDataBase>();zx zx 
+        int thread_id = UserManager::GetInstance()->getThreadidByDownloadfile(download_file);
+        std::shared_ptr<ChatThreadData> thread_data = UserManager::GetInstance()->GetChatThreadDataBuThreadID(thread_id);
+        std::shared_ptr<ChatDataBase> base = thread_data->getBaseByDownloadfileThenRemove(download_file);
+        emit signalAppendImageOrFileIndex(base);
         return;
     }
-    // 通知去更新聊天列表的图片或者文件
-    if(download_file_type == Download_File_Type::CHAT_IMAGE || download_file_type == Download_File_Type::CHAT_FILE){
-        emit signalUpdateDownloadProgress(download_file);
-    } else{
-        qDebug() << "Unkown Download_File_Type: " << download_file_type;
-    }
+    // 通知去更新聊天列表的图片或者文件（最后一个包到达才通知）
+//    if(download_file_type == Download_File_Type::CHAT_IMAGE || download_file_type == Download_File_Type::CHAT_FILE){
+//        emit signalUpdateDownloadProgress(download_file);
+//    } else{
+//        qDebug() << "Unkown Download_File_Type: " << download_file_type;
+//    }
 
     if((download_file_type == Download_File_Type::CHAT_IMAGE ||
         download_file_type == Download_File_Type::CHAT_FILE) &&
@@ -596,7 +584,6 @@ void FileUploadMsg::registerSignal()
     QObject::connect(socket_,&QTcpSocket::bytesWritten,[&](qint64 bytes_written){
        bytes_sent_ += bytes_written;
        if(bytes_sent_ < current_block_.size()){
-           // 继续发送
            auto data = current_block_.mid(0,bytes_written);
            socket_->write(data);
            return;
